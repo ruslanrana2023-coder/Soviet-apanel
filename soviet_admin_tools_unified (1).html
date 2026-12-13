@@ -1,0 +1,1659 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>SOVIET ADMIN TOOLS — Soviet Mobile</title>
+<style>
+  :root {
+    --bg-deep: #0F0C0B;
+    --bg-panel: #191412;
+    --bg-card: #221B18;
+    --bg-card-hover: #2B221E;
+    --bg-input: #120E0D;
+    --border-warm: rgba(255, 224, 210, 0.14);
+    --border-strong: rgba(255, 224, 210, 0.26);
+    --red-top: #C93329;
+    --red-bot: #861D17;
+    --red-glow: rgba(201, 51, 41, 0.35);
+    --gold: #F5B942;
+    --green: #22C55E;
+    --text-main: #F8F4F2;
+    --text-muted: #A69892;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg-deep);
+    color: var(--text-main);
+    min-height: 100vh;
+    padding-bottom: 84px;
+    overflow-x: hidden;
+  }
+
+  /* Overlay Window Frame */
+  .app-shell {
+    max-width: 680px;
+    margin: 0 auto;
+    background: linear-gradient(180deg, #1E1715 0%, #120E0D 100%);
+    min-height: 100vh;
+    border-left: 1px solid var(--border-warm);
+    border-right: 1px solid var(--border-warm);
+  }
+
+  /* Top Header */
+  .header {
+    position: sticky;
+    top: 0;
+    z-index: 90;
+    background: rgba(22, 17, 15, 0.96);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border-warm);
+    padding: 10px 12px 8px;
+  }
+
+  .header-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .brand-title {
+    font-size: 15px;
+    font-weight: 900;
+    font-style: italic;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    color: #FFF;
+    text-shadow: 0 2px 8px rgba(201, 51, 41, 0.45);
+  }
+
+  .brand-title span {
+    color: var(--red-top);
+  }
+
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+    background: rgba(34, 197, 94, 0.14);
+    border: 1px solid rgba(34, 197, 94, 0.45);
+    color: #4ADE80;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .status-pill.standby {
+    background: rgba(245, 185, 66, 0.14);
+    border-color: rgba(245, 185, 66, 0.45);
+    color: var(--gold);
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .hdr-btn {
+    background: var(--bg-card);
+    border: 1px solid var(--border-warm);
+    color: var(--text-main);
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  .hdr-btn.active {
+    background: linear-gradient(180deg, var(--red-top), var(--red-bot));
+    border-color: #FF6B61;
+    color: #fff;
+    box-shadow: 0 2px 10px var(--red-glow);
+  }
+
+  .status-bar-msg {
+    margin-top: 6px;
+    font-size: 11.5px;
+    color: var(--text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Target & Parameters Bar */
+  .context-bar {
+    background: var(--bg-panel);
+    border-bottom: 1px solid var(--border-warm);
+    padding: 8px 12px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .ctx-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--bg-input);
+    border: 1px solid var(--border-warm);
+    border-radius: 9px;
+    padding: 4px 8px;
+  }
+
+  .ctx-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-muted);
+    text-transform: uppercase;
+  }
+
+  .ctx-input {
+    width: 52px;
+    background: transparent;
+    border: none;
+    color: var(--gold);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 14px;
+    font-weight: 800;
+    outline: none;
+    text-align: center;
+    user-select: text !important;
+  }
+
+  .ctx-input.small {
+    width: 30px;
+    color: var(--text-main);
+  }
+
+  .mode-switch {
+    display: flex;
+    background: var(--bg-input);
+    border: 1px solid var(--border-warm);
+    border-radius: 9px;
+    overflow: hidden;
+  }
+
+  .mode-btn {
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    padding: 6px 10px;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  .mode-btn.active {
+    background: linear-gradient(180deg, var(--red-top), var(--red-bot));
+    color: #fff;
+  }
+
+  /* Editor Tools Ribbon */
+  .editor-ribbon {
+    display: none;
+    background: rgba(201, 51, 41, 0.12);
+    border-bottom: 1px solid rgba(201, 51, 41, 0.35);
+    padding: 8px 12px;
+    gap: 6px;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .editor-ribbon.show {
+    display: flex;
+  }
+
+  .ed-actions {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .ed-btn {
+    background: var(--bg-card);
+    border: 1px solid var(--border-strong);
+    color: #fff;
+    border-radius: 7px;
+    padding: 5px 9px;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .ed-btn.primary {
+    background: linear-gradient(180deg, var(--red-top), var(--red-bot));
+    border-color: #FF6B61;
+  }
+
+  /* Main Navigation Tabs */
+  .tabs-bar {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    padding: 10px 12px 6px;
+  }
+
+  .tab-btn {
+    background: var(--bg-card);
+    border: 1px solid var(--border-warm);
+    color: var(--text-muted);
+    border-radius: 10px;
+    padding: 9px 6px;
+    font-size: 12.5px;
+    font-weight: 800;
+    cursor: pointer;
+    text-align: center;
+    transition: transform 0.1s;
+    touch-action: manipulation;
+  }
+
+  .tab-btn.active {
+    background: linear-gradient(180deg, var(--red-top), var(--red-bot));
+    border-color: rgba(255, 130, 120, 0.55);
+    color: #fff;
+    box-shadow: 0 4px 14px var(--red-glow);
+  }
+
+  /* Search & Filter Area */
+  .search-section {
+    padding: 6px 12px 4px;
+  }
+
+  .search-wrap {
+    display: flex;
+    align-items: center;
+    background: var(--bg-input);
+    border: 1px solid var(--border-strong);
+    border-radius: 11px;
+    padding: 2px 6px 2px 12px;
+    gap: 6px;
+    cursor: text;
+    touch-action: manipulation;
+  }
+
+  .search-wrap:focus-within {
+    border-color: var(--red-top);
+    box-shadow: 0 0 0 2px rgba(201, 51, 41, 0.25);
+  }
+
+  .search-icon {
+    font-size: 14px;
+    color: var(--text-muted);
+    pointer-events: none;
+  }
+
+  #searchInput {
+    flex: 1;
+    min-width: 0;
+    background: transparent;
+    border: none;
+    color: #fff;
+    font-size: 15px;
+    padding: 9px 4px;
+    outline: none;
+    user-select: text !important;
+    -webkit-user-select: text !important;
+    touch-action: manipulation;
+  }
+
+  #clearSearchBtn {
+    flex: 0 0 auto;
+    background: var(--bg-card);
+    color: var(--text-muted);
+    border: 1px solid var(--border-warm);
+    border-radius: 8px;
+    width: 30px;
+    height: 30px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    touch-action: manipulation;
+  }
+
+  #clearSearchBtn.visible {
+    display: flex;
+  }
+
+  .chips-row {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding: 8px 0 4px;
+    scrollbar-width: none;
+  }
+
+  .chips-row::-webkit-scrollbar {
+    display: none;
+  }
+
+  .chip {
+    flex: 0 0 auto;
+    background: var(--bg-card);
+    border: 1px solid var(--border-warm);
+    color: var(--text-muted);
+    border-radius: 999px;
+    padding: 5px 11px;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  .chip.active {
+    background: linear-gradient(180deg, var(--red-top), var(--red-bot));
+    border-color: rgba(255, 130, 120, 0.5);
+    color: #fff;
+  }
+
+  .list-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 4px 12px 6px;
+    font-size: 11.5px;
+    color: var(--text-muted);
+  }
+
+  /* Tiles Grid */
+  .tiles-grid {
+    padding: 4px 12px 12px;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 9px;
+    contain: layout style;
+  }
+
+  @media (min-width: 520px) {
+    .tiles-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  .tile {
+    position: relative;
+    background: linear-gradient(180deg, #251D1A 0%, #1A1412 100%);
+    border: 1px solid var(--border-warm);
+    border-radius: 12px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    transition: border-color 0.12s, transform 0.08s;
+  }
+
+  .tile:active {
+    transform: scale(0.97);
+    border-color: var(--red-top);
+  }
+
+  .tile.edit-highlight {
+    border-color: rgba(245, 185, 66, 0.55);
+  }
+
+  .tile-media {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    background: #130F0E;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border-bottom: 1px solid var(--border-warm);
+  }
+
+  .tile-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .tile-placeholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    color: var(--text-muted);
+    opacity: 0.72;
+  }
+
+  .tile-placeholder .ico {
+    font-size: 24px;
+  }
+
+  .tile-placeholder .hint {
+    font-size: 10px;
+    font-weight: 600;
+  }
+
+  .tile-id-badge {
+    position: absolute;
+    top: 6px;
+    left: 6px;
+    background: rgba(15, 12, 11, 0.85);
+    border: 1px solid rgba(245, 185, 66, 0.45);
+    color: var(--gold);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 2px 6px;
+    border-radius: 6px;
+  }
+
+  .tile-hd-badge {
+    position: absolute;
+    bottom: 5px;
+    left: 6px;
+    background: rgba(201, 51, 41, 0.88);
+    color: #fff;
+    font-size: 9.5px;
+    font-weight: 800;
+    padding: 1px 5px;
+    border-radius: 4px;
+  }
+
+  .tile-edit-btn {
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
+    background: rgba(15, 12, 11, 0.84);
+    border: 1px solid var(--border-strong);
+    color: #fff;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 5;
+  }
+
+  .tile-body {
+    padding: 8px 9px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    flex: 1;
+  }
+
+  .tile-title {
+    font-size: 12.5px;
+    font-weight: 800;
+    color: var(--text-main);
+    line-height: 1.25;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .tile-sub {
+    font-size: 10.5px;
+    color: var(--text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .tile-cmd {
+    margin-top: auto;
+    padding-top: 4px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 10.5px;
+    color: #FCA5A5;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Command Tile Variant */
+  .cmd-tile-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 9px 4px;
+    gap: 6px;
+  }
+
+  .cmd-icon {
+    font-size: 20px;
+  }
+
+  .load-more-wrap {
+    padding: 6px 12px 18px;
+    text-align: center;
+  }
+
+  .load-more-btn {
+    width: 100%;
+    background: var(--bg-card);
+    border: 1px solid var(--border-strong);
+    color: var(--text-main);
+    border-radius: 10px;
+    padding: 11px;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .empty-box {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 32px 16px;
+    background: var(--bg-panel);
+    border: 1px solid var(--border-warm);
+    border-radius: 12px;
+  }
+
+  .empty-box p {
+    color: var(--text-muted);
+    font-size: 13px;
+    margin: 8px 0 14px;
+  }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(8, 6, 6, 0.86);
+    backdrop-filter: blur(6px);
+    z-index: 200;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+  }
+
+  .modal-backdrop.open {
+    display: flex;
+  }
+
+  .modal-card {
+    width: 100%;
+    max-width: 440px;
+    max-height: 90vh;
+    overflow-y: auto;
+    background: linear-gradient(180deg, #241C19 0%, #161110 100%);
+    border: 1px solid var(--border-strong);
+    border-radius: 16px;
+    padding: 14px;
+    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.75);
+  }
+
+  .modal-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .modal-kicker {
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--gold);
+    text-transform: uppercase;
+  }
+
+  .modal-title {
+    font-size: 16px;
+    font-weight: 900;
+    font-style: italic;
+    text-transform: uppercase;
+    color: #fff;
+    margin-top: 2px;
+  }
+
+  .modal-close {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-warm);
+    color: #fff;
+    font-size: 16px;
+    cursor: pointer;
+    flex: 0 0 auto;
+  }
+
+  .preview-box {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background: #100C0B;
+    border: 1px solid var(--border-warm);
+    border-radius: 12px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 10px;
+    position: relative;
+  }
+
+  .preview-box img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .upload-btn {
+    width: 100%;
+    background: linear-gradient(180deg, var(--red-top), var(--red-bot));
+    border: 1px solid rgba(255, 140, 130, 0.5);
+    color: #fff;
+    border-radius: 10px;
+    padding: 11px;
+    font-size: 13px;
+    font-weight: 800;
+    text-transform: uppercase;
+    cursor: pointer;
+    margin-bottom: 10px;
+  }
+
+  .field-group {
+    margin-bottom: 10px;
+  }
+
+  .field-label {
+    display: block;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+  }
+
+  .field-input {
+    width: 100%;
+    background: var(--bg-input);
+    border: 1px solid var(--border-strong);
+    border-radius: 9px;
+    padding: 9px 11px;
+    color: #fff;
+    font-size: 13.5px;
+    outline: none;
+    user-select: text !important;
+  }
+
+  .field-input:focus {
+    border-color: var(--red-top);
+  }
+
+  .vars-row {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+    margin-top: 5px;
+  }
+
+  .var-chip {
+    background: var(--bg-card);
+    border: 1px solid var(--border-warm);
+    color: var(--gold);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px;
+    padding: 3px 7px;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+
+  .modal-footer {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  .btn-del {
+    background: rgba(201, 51, 41, 0.16);
+    border: 1px solid rgba(201, 51, 41, 0.45);
+    color: #FCA5A5;
+    border-radius: 9px;
+    padding: 10px 12px;
+    font-size: 12.5px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .btn-cancel {
+    flex: 1;
+    background: var(--bg-card);
+    border: 1px solid var(--border-warm);
+    color: var(--text-main);
+    border-radius: 9px;
+    padding: 10px;
+    font-size: 12.5px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .btn-save {
+    flex: 1.3;
+    background: linear-gradient(180deg, var(--red-top), var(--red-bot));
+    border: 1px solid rgba(255, 140, 130, 0.55);
+    color: #fff;
+    border-radius: 9px;
+    padding: 10px;
+    font-size: 12.5px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 18px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: linear-gradient(180deg, #271E1B, #181210);
+    border: 1px solid var(--red-top);
+    color: #fff;
+    padding: 10px 16px;
+    border-radius: 12px;
+    font-size: 12.5px;
+    font-weight: 700;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.18s, transform 0.18s;
+    z-index: 300;
+    max-width: 92vw;
+    text-align: center;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <!-- Header -->
+  <header class="header">
+    <div class="header-top">
+      <div class="brand-title">SOVIET <span>ADMIN</span> TOOLS</div>
+      <div id="statusBadge" class="status-pill" onclick="toggleActiveState()">● АКТИВЕН</div>
+      <div class="header-actions">
+        <button id="editorToggleBtn" class="hdr-btn" onclick="toggleEditorMode()">Редактор</button>
+      </div>
+    </div>
+    <div id="statusMsg" class="status-bar-msg">Готов к работе • Тап — выдача и копирование • Удержание 0.5с — редактор</div>
+  </header>
+
+  <!-- Context Bar -->
+  <div class="context-bar">
+    <div class="ctx-group">
+      <span class="ctx-label">ID цели:</span>
+      <input id="targetPlayerId" class="ctx-input" type="number" value="90" inputmode="numeric">
+    </div>
+    <div class="mode-switch">
+      <button id="modeSelfBtn" class="mode-btn active" onclick="setSpawnMode('self')">Себе</button>
+      <button id="modePlayerBtn" class="mode-btn" onclick="setSpawnMode('player')">Игроку ID</button>
+    </div>
+    <div class="ctx-group" id="colorGroup">
+      <span class="ctx-label">Цвета:</span>
+      <input id="carColor1" class="ctx-input small" type="number" value="1" inputmode="numeric">
+      <span style="color:var(--text-muted);font-size:11px">/</span>
+      <input id="carColor2" class="ctx-input small" type="number" value="1" inputmode="numeric">
+    </div>
+  </div>
+
+  <!-- Editor Ribbon -->
+  <div id="editorRibbon" class="editor-ribbon">
+    <div class="ed-actions">
+      <button class="ed-btn primary" onclick="openCreateModal()">+ Добавить плитку</button>
+      <button class="ed-btn" onclick="exportBackup()">Экспорт JSON</button>
+      <button class="ed-btn" onclick="document.getElementById('importFile').click()">Импорт JSON</button>
+      <input id="importFile" type="file" accept=".json,application/json" style="display:none" onchange="importBackup(event)">
+    </div>
+  </div>
+
+  <!-- Main Tabs -->
+  <nav class="tabs-bar">
+    <button class="tab-btn active" data-tab="cars" onclick="switchTab('cars')">🚗 Авто (<span id="cntCars">0</span>)</button>
+    <button class="tab-btn" data-tab="skins" onclick="switchTab('skins')">🧍 Скины (<span id="cntSkins">0</span>)</button>
+    <button class="tab-btn" data-tab="cmds" onclick="switchTab('cmds')">⚡ Команды (<span id="cntCmds">0</span>)</button>
+  </nav>
+
+  <!-- Search & Chips -->
+  <section class="search-section">
+    <div class="search-wrap" onclick="focusSearch(event)">
+      <span class="search-icon">🔍</span>
+      <input id="searchInput" type="text" placeholder="Поиск: нива, гелик, дпс, 20739..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+      <button id="clearSearchBtn" type="button" onclick="clearSearch(event)">✕</button>
+    </div>
+    <div id="chipsRow" class="chips-row"></div>
+  </section>
+
+  <!-- Meta -->
+  <div class="list-meta">
+    <span id="metaCount">Найдено: 0</span>
+    <span>Удержание 0.5с или ✎ — фото и команда</span>
+  </div>
+
+  <!-- Grid -->
+  <main id="tilesGrid" class="tiles-grid"></main>
+
+  <!-- Load More -->
+  <div id="loadMoreWrap" class="load-more-wrap" style="display:none">
+    <button class="load-more-btn" onclick="loadMore()">Показать ещё</button>
+  </div>
+</div>
+
+<!-- Universal Tile & Command Editor Modal -->
+<div id="editorModal" class="modal-backdrop" onclick="if(event.target===this)closeModal()">
+  <div class="modal-card">
+    <div class="modal-head">
+      <div>
+        <div id="modalKicker" class="modal-kicker">РЕДАКТОР ПЛИТКИ</div>
+        <div id="modalTitle" class="modal-title">НАСТРОЙКА</div>
+      </div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+
+    <div id="previewBox" class="preview-box">
+      <div class="tile-placeholder">
+        <span class="ico">🖼️</span>
+        <span class="hint">HD фото не выбрано</span>
+      </div>
+    </div>
+
+    <button type="button" class="upload-btn" onclick="document.getElementById('galleryInput').click()">📷 Выбрать HD фото из галереи</button>
+    <input id="galleryInput" type="file" accept="image/*" style="display:none" onchange="handleGallerySelect(event)">
+
+    <div class="field-group" id="idFieldGroup" style="display:none">
+      <label class="field-label">ID транспорта / скина / код</label>
+      <input id="edItemId" class="field-input" type="text" placeholder="Например: 21200">
+    </div>
+
+    <div class="field-group">
+      <label class="field-label">Название плитки</label>
+      <input id="edTitle" class="field-input" type="text" placeholder="Название">
+    </div>
+
+    <div class="field-group">
+      <label class="field-label">Команда (режим «Себе»)</label>
+      <input id="edCmdSelf" class="field-input" type="text" placeholder="/veh {id} {c1} {c2}">
+      <div class="vars-row">
+        <button type="button" class="var-chip" onclick="insertVar('edCmdSelf','{id}')">{id}</button>
+        <button type="button" class="var-chip" onclick="insertVar('edCmdSelf','{player}')">{player}</button>
+        <button type="button" class="var-chip" onclick="insertVar('edCmdSelf','{c1}')">{c1}</button>
+        <button type="button" class="var-chip" onclick="insertVar('edCmdSelf','{c2}')">{c2}</button>
+      </div>
+    </div>
+
+    <div class="field-group">
+      <label class="field-label">Команда (режим «Игроку ID»)</label>
+      <input id="edCmdPlayer" class="field-input" type="text" placeholder="/giveveh {player} {id} {c1} {c2}">
+      <div class="vars-row">
+        <button type="button" class="var-chip" onclick="insertVar('edCmdPlayer','{player}')">{player}</button>
+        <button type="button" class="var-chip" onclick="insertVar('edCmdPlayer','{id}')">{id}</button>
+        <button type="button" class="var-chip" onclick="insertVar('edCmdPlayer','{c1}')">{c1}</button>
+        <button type="button" class="var-chip" onclick="insertVar('edCmdPlayer','{c2}')">{c2}</button>
+      </div>
+    </div>
+
+    <div class="field-group">
+      <label class="field-label">Теги / сленг для поиска</label>
+      <input id="edAliases" class="field-input" type="text" placeholder="нива, дпс, омон, личная...">
+    </div>
+
+    <div class="modal-footer">
+      <button type="button" id="btnRemovePhoto" class="btn-del" onclick="removeCurrentPhoto()">Убрать фото</button>
+      <button type="button" id="btnDeleteItem" class="btn-del" style="display:none" onclick="deleteCustomItem()">Удалить</button>
+      <button type="button" class="btn-cancel" onclick="closeModal()">Отмена</button>
+      <button type="button" class="btn-save" onclick="saveModalEdit()">Сохранить</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+const RAW_CARS = [["20850", "Acura NSX", "Акура НСХ • Acura NSX • acura"], ["20775", "Alfa Romeo (Giulietta / Brera)", "Альфа Ромео • Alfa Romeo • alfaro"], ["20894", "Alfa Romeo Giulia Quadrifoglio", "Альфа Ромео Джулия • Alfa Romeo Giulia • alfagiulia"], ["21105", "Aston Martin Victor", "Астон Мартин Виктор • Aston Martin Victor • astonvic"], ["21050", "Audi A4 (B6)", "Ауди А4 Б6 • Audi A4 B6 • audi4a6b"], ["20981", "Audi e-tron GT / RS e-tron GT", "Ауди Е-трон ГТ • Электрокар • Audi e-tron GT • audietron_rd"], ["20742", "Audi Q7", "Ауди Ку7 • Ауди Кью 7 • Audi Q7 • q7audi"], ["20939", "Audi R8 V10 Quattro", "Ауди Р8 Кваттро • Audi R8 Quattro • audirs8q"], ["21101", "Audi R8 Бронированный", "Ауди Р8 броня • Бронированный • Audi R8 Armored • audi8rarm"], ["20937", "Audi RS4 Avant", "Ауди РС4 Авант • Универсал • Audi RS4 Avant • audi4rsa"], ["20938", "Audi RS5 Coupe", "Ауди РС5 Купе • Audi RS5 Coupe • audi5rsc"], ["20840", "Audi RS6 Avant (C8)", "Ауди РС6 С8 • Audi RS6 C8 • audi6rs5c"], ["21032", "Audi RS6 Avant (C8)", "Ауди РС6 С8 • Audi RS6 C8 • audi6rs8c"], ["21158", "Audi RS6 Avant GT (C8)", "Ауди РС6 ГТ • Audi RS6 GT • audi6rs8cgt"], ["20780", "Audi RS7 Sportback", "Ауди РС7 • Audi RS7 • rs7audi"], ["20895", "Audi RS7 Sportback (C8)", "Ауди РС7 С8 • Audi RS7 C8 • audi7rs8c"], ["20835", "Audi S3", "Ауди С3 • Audi S3 • s3audi"], ["21112", "Audi S8 (D4)", "Ауди С8 Д4 • Audi S8 D4 • audi8s4d"], ["20896", "Austin / Mini Classic", "Остин • Мини Купер ретро • Austin Mini • austin"], ["20870", "Bentley (лимузин / представительский)", "Бентли лимузин • Bentley • bentleyl"], ["21018", "Bentley Continental GT", "Бентли Континенталь ГТ • Bentley Continental GT • continental"], ["21137", "Bentley Continental GT (3-е поколение)", "Бентли Континенталь ГТ новый • Bentley Continental GT3 • bencont3gt"], ["21035", "Bentley Flying Spur", "Бентли Флаинг Спур • Bentley Flying Spur • benfs"], ["20847", "Bentley Mulsanne / Continental", "Бентли Мульсан • Bentley Mulsanne • bentleym"], ["21011", "Bentley Ultratank (на гусеницах)", "Бентли Ультратанк • Танк Бентли • Гусеницы • Bentley Ultratank • ultratank"], ["20796", "BMW 1 Series M Coupe (E82)", "БМВ 1М • Копейка М • BMW 1M E82 • bmw1m"], ["21163", "BMW 3 Series (F30)", "БМВ 3 Ф30 • Тройка Ф30 • BMW 3 F30 • bmw30f"], ["21046", "BMW 3 Series (G20)", "БМВ 3 Г20 • Тройка Г20 • BMW 3 G20 • bmw20g"], ["20898", "BMW 5 Series (E28)", "БМВ Е28 • BMW E28 • bmw28e"], ["20813", "BMW 5 Series (E34)", "БМВ Е34 • Пятерка Е34 • BMW E34 • bmw34ez"], ["20897", "BMW 6 Series (E24)", "БМВ Е24 Акула • BMW E24 • bmw24e"], ["21122", "BMW 6 Series (E63 / E64)", "БМВ 6 Е63 Е64 • Шестерка БМВ • BMW 6 E63 • bmw64e"], ["20764", "BMW 7 Series (F02)", "БМВ 7 Ф02 • Семерка БМВ • BMW 7 F02 • bmw7f"], ["21047", "BMW 7 Series (G70)", "БМВ 7 Г70 • Семерка новая • BMW 7 G70 • bmw70g"], ["20758", "BMW 750i (E38)", "БМВ 750 Е38 • Бумер • BMW 750i E38 • bmw750i"], ["20852", "BMW 850i / 850CSi (E31)", "БМВ 850 Е31 • BMW 850i E31 • bm850w"], ["20800", "BMW i8", "БМВ Ай8 • BMW i8 • bmw8i"], ["20743", "BMW M2", "БМВ М2 • BMW M2 • m2bmw"], ["21072", "BMW M2 (G87)", "БМВ М2 Г87 • BMW M2 G87 • bmw2m87g"], ["20859", "BMW M3 (E36)", "БМВ М3 Е36 • BMW M3 E36 • bmw36m"], ["20871", "BMW M3 (E46)", "БМВ М3 Е46 • BMW M3 E46 • bmw46m"], ["20900", "BMW M3 (E92)", "БМВ М3 Е92 • BMW M3 E92 • bmw92m"], ["21017", "BMW M3 (G80)", "БМВ М3 Г80 • BMW M3 G80 • bmw80f"], ["21031", "BMW M3 (G80)", "БМВ М3 Г80 • BMW M3 G80 • bmw80g"], ["21131", "BMW M3 GTR (E46 Most Wanted)", "БМВ М3 ГТР Мост Вантед • NFS Most Wanted • BMW M3 GTR E46 • bmw4m3gt"], ["21048", "BMW M3 Touring (G81)", "БМВ М3 Туринг универсал • BMW M3 Touring G81 • bmw81g"], ["20856", "BMW M4", "БМВ М4 • BMW M4 • bmw4m"], ["20872", "BMW M4 (G82)", "БМВ М4 Г82 • BMW M4 G82 • bmw82m"], ["21028", "BMW M4 CSL (G82)", "БМВ М4 ЦСЛ • BMW M4 CSL • bmw4mcsl"], ["20849", "BMW M5", "БМВ М5 • BMW M5 • bmw5m"], ["20738", "BMW M5 (E60)", "БМВ М5 Е60 • пятерка • BMW M5 E60 • m5e60n"], ["20901", "BMW M5 (F10)", "БМВ М5 Ф10 • BMW M5 F10 • bmw10m"], ["20798", "BMW M5 (F90)", "БМВ М5 Ф90 • BMW M5 F90 • bmw90f"], ["21054", "BMW M5 (G90)", "БМВ М5 Г90 • BMW M5 G90 • bmw90gm"], ["21092", "BMW M5 (G90)", "БМВ М5 Г90 • BMW M5 G90 • bmw90g"], ["20866", "BMW M5 CS (F90)", "БМВ М5 КС • BMW M5 CS • bmw5mcs"], ["21093", "BMW M5 Touring (G99)", "БМВ М5 Туринг Г99 • Универсал • BMW M5 Touring G99 • bmw99g"], ["20902", "BMW M6 (E63 / F06)", "БМВ М6 • BMW M6 • bmw6m"], ["20888", "BMW M6 (F12 / F13)", "БМВ М6 Ф12 • BMW M6 F12 • bmw6m12f"], ["20855", "BMW M8 Coupe (F92)", "БМВ М8 • BMW M8 • bmw8m"], ["21065", "BMW M8 Gran Coupe (F93)", "БМВ М8 Гран Купе • BMW M8 Gran Coupe • bmw8mgc"], ["20818", "BMW S 1000 RR (мотоцикл)", "Мотоцикл БМВ С1000РР • Байк БМВ • BMW S1000RR bike • bikebmw"], ["20829", "BMW S 1000 RR / K 1300 R (мотоцикл)", "Мотоцикл БМВ • BMW bike • bikebmw1kr"], ["21005", "BMW S 1000 RR Полиция (мотоцикл)", "Мотобат БМВ • Мотоцикл Полиция • Police BMW bike • polbikebmw"], ["20799", "BMW X3 M (F97)", "БМВ Х3 М Ф97 • BMW X3 M F97 • bmw97f"], ["20749", "BMW X5 (F15)", "БМВ Х5 Ф15 • BMW X5 F15 • x5f15x"], ["20750", "BMW X5 M (E70)", "БМВ Х5 М Е70 • BMW X5 M E70 • x5e70m"], ["20982", "BMW X5 M (F95)", "БМВ Х5 М Ф95 • BMW X5 M F95 • bmwx5m"], ["21003", "BMW X5 M Полиция (ДПС)", "БМВ Х5 М Полиция • ДПС • Police BMW X5 M • polx5m"], ["20879", "BMW X6", "БМВ Х6 • BMW X6 • x6bmw"], ["20740", "BMW X6 M (E71) Тюнинг", "БМВ Х6 М Е71 • BMW X6 M E71 • x6mkoval"], ["20785", "BMW X6 M (F86 / G06)", "БМВ Х6 М новый • BMW X6 M • x6m_new"], ["20844", "BMW X7 (G07)", "БМВ Х7 • BMW X7 • x7bmw"], ["20940", "BMW X7 Facelift (рестайлинг)", "БМВ Х7 рестайлинг • BMW X7 Facelift • x7bmwfl"], ["21062", "BMW XM", "БМВ ХМ • BMW XM • bmwxm_rd"], ["21063", "BMW XM Label Red / Mansory", "БМВ ХМ Мансори • Лейбл Ред • BMW XM Mansory • bmwxmor"], ["20797", "BMW Z4", "БМВ З4 • BMW Z4 • bmw4z"], ["20903", "BMW Z8 (E52)", "БМВ З8 • BMW Z8 • bmw8z"], ["20990", "Brabus Rocket 900 (Mercedes-AMG GT 63)", "Брабус Рокет 900 • Мерседес Брабус • Brabus Rocket 900 • mb900p"], ["21141", "Brabus Rocket GTS (Mercedes-AMG SL 63)", "Брабус Рокет ГТС • Мерседес Брабус • Brabus Rocket GTS • mbrocketgts"], ["20776", "Bugatti Chiron", "Бугатти Широн • Bugatti Chiron • chiron_rd"], ["20941", "Bugatti Divo", "Бугатти Диво • Bugatti Divo • bugattidivo"], ["21151", "Bugatti Tourbillon", "Бугатти Турбийон • Bugatti Tourbillon • bugtb"], ["21006", "Bugatti Veyron 16.4", "Бугатти Вейрон • Bugatti Veyron • veyron_rd"], ["21056", "Bugatti W16 Mistral", "Бугатти Мистраль • Bugatti Mistral • bugamistral"], ["20767", "Cadillac Escalade", "Кадиллак Эскалейд • Cadillac Escalade • escalade"], ["21144", "Cadillac Escalade-V", "Кадиллак Эскалейд В • Cadillac Escalade-V • cadesct1xx"], ["20904", "Chevrolet Camaro", "Шевроле Камаро • Chevrolet Camaro • chevycam"], ["21068", "Chevrolet Camaro SS (1969)", "Шевроле Камаро 1969 • Маслкар • Chevrolet Camaro 1969 • chevy69cam"], ["20860", "Chevrolet Corvette", "Шевроле Корвет • Chevrolet Corvette • checorvette"], ["21073", "Chevrolet Corvette (C6)", "Шевроле Корвет С6 • Chevrolet Corvette C6 • corvette6c"], ["20804", "Chevrolet Corvette (C7 / C8)", "Шевроле Корвет • Chevrolet Corvette • corvette_rd"], ["21129", "Chevrolet Impala (1964)", "Шевроле Импала 1964 • Лоурайдер • Chevrolet Impala 1964 • chevy64imp"], ["21136", "Chevrolet Impala (1967)", "Шевроле Импала 1967 • Сверхъестественное • Chevrolet Impala 1967 • chevy67imp"], ["20905", "Chevrolet Suburban", "Шевроле Субурбан • ФБР • Chevrolet Suburban • chevysub"], ["21036", "Citroen Ami", "Ситроен Ами • Микрокар • Citroen Ami • citroami"], ["20906", "Citroen DS", "Ситроен ДС • Фантомас • Citroen DS • citroends"], ["20889", "Daewoo Damas", "Дэу Дамас • Микроавтобус • Daewoo Damas • damas"], ["20989", "Daewoo Matiz", "Дэу Матиз • Матиз • Daewoo Matiz • matiz_rd"], ["20907", "DeLorean DMC-12", "Делориан • Назад в будущее • DeLorean DMC-12 • delorean"], ["20908", "Dodge Charger", "Додж Чарджер • Dodge Charger • charger_rd"], ["21096", "Dodge Charger (универсал / кастом)", "Додж Чарджер универсал • Dodge Charger Wagon • dodgechvagon"], ["21111", "Dodge Charger R/T (1970)", "Додж Чарджер 1970 • Маслкар • Dodge Charger 1970 • dodge70ch"], ["20944", "Dodge Charger R/T 1970 (Форсаж)", "Додж Чарджер Форсаж • Машина Торетто • Fast and Furious Charger • ff1charger"], ["20880", "Dodge RAM 1500 SRT / TRX", "Додж Рам СРТ • Dodge RAM SRT • ramsrt"], ["21135", "Dodge Viper RT/10 / GTS", "Додж Вайпер старый • Dodge Viper GTS • dodgeviperold"], ["21067", "Dodge Viper SRT", "Додж Вайпер • Dodge Viper • dodgeviper"], ["20823", "Ducati (мотоцикл)", "Мотоцикл Дукати • Байк Дукати • Ducati bike • bikeducati"], ["21140", "Ferrari 12Cilindri", "Феррари 12 Цилиндри • Ferrari 12Cilindri • ferra12c"], ["20994", "Ferrari 512 TR (Testarossa)", "Феррари Тестаросса 512 • Ferrari 512 TR Testarossa • ferra512tr"], ["20878", "Ferrari 599XX", "Феррари 599ХХ • Ferrari 599XX • ferra599x"], ["21069", "Ferrari 812 Superfast", "Феррари 812 Суперфаст • Ferrari 812 Superfast • ferra812s"], ["21019", "Ferrari Enzo", "Феррари Энцо • Ferrari Enzo • ferraenzo"], ["20861", "Ferrari F40", "Феррари Ф40 • Ferrari F40 • ferra40ri"], ["20873", "Ferrari LaFerrari", "Феррари ЛаФеррари • Ferrari LaFerrari • ferralaf"], ["20992", "Ferrari Monza SP1 / SP2", "Феррари Монца СП2 • Ferrari Monza • ferramonza"], ["21104", "Ferrari Purosangue", "Феррари Пуросанге • Кроссовер • Ferrari Purosangue • ferrapur"], ["20943", "Ferrari SF90 Stradale", "Феррари СФ90 Страдале • Ferrari SF90 Stradale • ferra90sf"], ["21130", "Ferrari SF90 XX Stradale", "Феррари СФ90 ХХ • Ferrari SF90 XX • ferra90sfxx"], ["20909", "Ford F-150 VelociRaptor 6x6", "Форд Раптор 6х6 • Ford Raptor 6x6 • ford6x6r"], ["21142", "Ford GT (2-е поколение 2017)", "Форд ГТ новый • Ford GT 2017 • fordgt2g"], ["20951", "Ford GT (2005)", "Форд ГТ • Ford GT • fordgt_rd"], ["21110", "Ford GT40 (классический)", "Форд ГТ40 ретро • Ford GT40 • ford40gtold"], ["20986", "Ford Mustang Fastback (1967)", "Форд Мустанг 1967 • Элеонора • Ford Mustang 1967 • ford67m"], ["20746", "Ford Mustang GT (2018)", "Форд Мустанг • Ford Mustang 2018 • m18ustang"], ["21150", "Ford Mustang GT (S650 2024)", "Форд Мустанг 2024 новый • Ford Mustang S650 • fordm7gt"], ["20910", "Ford Mustang Shelby GT500", "Форд Мустанг Шелби ГТ500 • Shelby GT500 • shelby"], ["20952", "Ford Transit Cargo (фургон)", "Форд Транзит фургон • Грузовой • Ford Transit Cargo • fordtcargo"], ["21042", "GMC Hummer EV", "Хаммер ЕВ электрический • GMC Hummer EV • hummerev_rd"], ["20830", "Harley-Davidson / Круизер (мотоцикл)", "Харлей Дэвидсон • Чоппер • Круизер • Harley Freeway • bikefreeway"], ["20768", "Honda Accord", "Хонда Аккорд • Honda Accord • accord"], ["20862", "Honda Civic Type R", "Хонда Цивик Тайп Р • Honda Civic Type R • civictyper"], ["20854", "Honda S2000", "Хонда С2000 • Honda S2000 • hondas2k"], ["20868", "Hummer H1", "Хаммер Х1 • Hummer H1 • hummerh"], ["20998", "Hummer H2", "Хаммер Х2 • Hummer H2 • hummer2h"], ["20911", "Infiniti Q50", "Инфинити Ку50 • Infiniti Q50 • infinity50q"], ["21013", "International Lonestar / LT (тягач)", "Интернешнл тягач • Американская фура • International truck • internlt"], ["20912", "Jeep Gladiator (пикап)", "Джип Гладиатор пикап • Jeep Gladiator • jeepglad_rd"], ["20806", "Jeep Grand Cherokee (ZJ)", "Джип Гранд Чероки старый • Jeep Grand Cherokee ZJ • jeep"], ["20766", "Jeep Grand Cherokee Trackhawk", "Джип Гранд Чероки Трекхок • Jeep Grand Cherokee Trackhawk • grandchrk"], ["20825", "Kawasaki Ninja (мотоцикл)", "Мотоцикл Кавасаки Ниндзя • Kawasaki Ninja • bikekavasaki"], ["21014", "Kia K5", "Киа К5 • Оптима • Kia K5 • kia5k"], ["21015", "Kia K5 Полиция (ДПС)", "Киа К5 ДПС • Полиция • Police Kia K5 • polkia5k"], ["21097", "Koenigsegg Agera RS", "Кёнигсегг Агера РС • Кенигсег Агера • Koenigsegg Agera RS • koenagera"], ["21008", "Koenigsegg Gemera", "Кёнигсегг Гемера • Кенигсег Гемера • Koenigsegg Gemera • gemera"], ["20913", "Koenigsegg Jesko", "Кёнигсегг Джеско • Кенигсег Еско • Koenigsegg Jesko • jesko_rd"], ["20820", "KTM (мотоцикл)", "Мотоцикл КТМ • Эндуро • KTM bike • bikektm"], ["20996", "LADA Granta", "Лада Гранта • ВАЗ Гранта • Lada Granta • vazgranta"], ["21002", "LADA Granta Полиция (ДПС)", "Лада Гранта ДПС • Полиция • Police Lada Granta • polgranta"], ["21083", "LADA Niva Legend Пикап", "Лада Нива Пикап • ВАЗ Нива • Lada Niva Pickup • ladanivap"], ["20739", "LADA Niva Urban (ВАЗ-21214)", "Лада Нива Урбан • ВАЗ Нива • Lada Niva Urban • ladaurban"], ["20812", "LADA Vesta", "Лада Веста • ВАЗ Веста • Lada Vesta • vesta_rd"], ["20814", "LADA Vesta ДПС (Полиция)", "Лада Веста ДПС • Полиция • Lada Vesta DPS • vesta_dps"], ["20915", "Lamborghini Aventador SVJ", "Ламборгини Авентадор СВЖ • Lamborghini Aventador SVJ • lambosvj"], ["20914", "Lamborghini Aventador SVJ Roadster", "Ламборгини Авентадор СВЖ родстер • Lamborghini Aventador • lamboavj"], ["21106", "Lamborghini Aventador Ultimae", "Ламборгини Авентадор Ультимей • Lamborghini Aventador Ultimae • laavenute"], ["20953", "Lamborghini Centenario", "Ламборгини Сентенарио • Lamborghini Centenario • centenario_rd"], ["20916", "Lamborghini Countach (классический)", "Ламборгини Кунташ старый • Lamborghini Countach • lambocountach"], ["21009", "Lamborghini Countach LPI 800-4 (новый)", "Ламборгини Кунташ новый • Lamborghini Countach new • lambocountnew"], ["21045", "Lamborghini Diablo", "Ламборгини Диабло • Lamborghini Diablo • lambodiablo"], ["21147", "Lamborghini Fenomeno / Veneno", "Ламборгини Венено • Феномено • Lamborghini Veneno • lafeno"], ["21055", "Lamborghini Huracán Sterrato (4x4)", "Ламборгини Уракан Стеррато 4х4 • Lamborghini Huracan Sterrato • lahuracan4x4s"], ["21132", "Lamborghini Murciélago", "Ламборгини Мурселаго • Мурсиелаго • Lamborghini Murcielago • lambomurc_rd"], ["21085", "Lamborghini Revuelto", "Ламборгини Ревуэльто • Lamborghini Revuelto • larevu"], ["21021", "Lamborghini Sián FKP 37", "Ламборгини Сиан • Lamborghini Sian • lambosian"], ["20754", "Lamborghini Urus", "Ламборгини Урус • Ламба Урус • Lamborghini Urus • laurus"], ["21037", "Lamborghini Urus Performante / Mansory", "Ламборгини Урус Мансори • Урус Перформанте • Lamborghini Urus Mansory • laurusts"], ["21125", "Lamborghini Urus SE (Facelift)", "Ламборгини Урус рестайлинг • Урус СЕ • Lamborghini Urus Facelift • laurusfl"], ["20917", "Land Rover Defender", "Ленд Ровер Дефендер • Land Rover Defender • lrdefender_rd"], ["20892", "Land Rover Range Rover (L322)", "Рендж Ровер Вог 322 • Range Rover L322 • lr322l"], ["21133", "Land Rover Range Rover (L460 5-е поколение)", "Рендж Ровер новый Л460 • Вог • Range Rover L460 • lrrr460l"], ["21134", "Land Rover Range Rover (L460) Бронированный", "Рендж Ровер Л460 броня • Бронированный • Range Rover L460 Armored • lrrr460larm"], ["20954", "Land Rover Range Rover Sport (1-е поколение)", "Рендж Ровер Спорт старый • Range Rover Sport • lrrr1s"], ["20839", "Land Rover Range Rover Velar", "Рендж Ровер Велар • Ленд Ровер • Range Rover Velar • rrvelar"], ["20763", "Lexus IS 300 / IS 350", "Лексус ИС 300 • Lexus IS 300 • lexusis"], ["20777", "Lexus IS F", "Лексус ИС Ф • Lexus IS F • isf"], ["20863", "Lexus LFA", "Лексус ЛФА • Lexus LFA • lexuslfa"], ["20762", "Lexus LX 570", "Лексус ЛХ 570 • Lexus LX 570 • lexuslx_rd"], ["21091", "Li Auto L9 (LiXiang L9)", "Лисян Л9 • Ли Авто Л9 • LiXiang L9 • Li Auto L9 • lixiang9li"], ["20793", "MAN TGX / TGS (грузовик)", "МАН • Грузовик • Фура • MAN • man_rd"], ["20778", "Mazda 3 MPS", "Мазда 3 МПС • Mazda 3 MPS • mazda3mps"], ["20779", "Mazda MX-5 Miata", "Мазда МХ 5 Миата • Mazda MX-5 Miata • mx5mazda"], ["20946", "Mazda RX-7 VeilSide (Форсаж 3)", "Мазда РХ7 Форсаж Токийский дрифт • Машина Хана • Mazda RX-7 VeilSide • ff3mazda"], ["21162", "Mazda RX-8 (рестайлинг)", "Мазда РХ8 • Mazda RX-8 • mazda8rxfl"], ["20807", "McLaren 720S / P1", "Макларен • McLaren • mclaren"], ["20955", "McLaren 765LT", "Макларен 765ЛТ • McLaren 765LT • mclaren765lt"], ["20918", "McLaren Senna", "Макларен Сенна • McLaren Senna • mcsenna"], ["20831", "Mercedes-AMG C 63", "Мерседес С63 АМГ • Цешка 63 • Mercedes C63 AMG • c63mb"], ["20995", "Mercedes-AMG CLS 53 (C257)", "Мерседес ЦЛС 53 АМГ • Mercedes CLS 53 AMG • mb53cls"], ["20832", "Mercedes-AMG CLS 63 S (C218)", "Мерседес ЦЛС 63 АМГ • Банан • Mercedes CLS 63S • cls63smb"], ["20833", "Mercedes-AMG E 63 S (W212 / W213)", "Мерседес Е63 С АМГ • Mercedes E63S AMG • e63smb"], ["20811", "Mercedes-AMG E 63 S (W213)", "Мерседес Е63 АМГ • Ешка 213 • Mercedes E63S W213 • e63s_rd"], ["21057", "Mercedes-AMG E 63 S Estate (S213)", "Мерседес Е63 универсал • Mercedes E63S Wagon • e63sw"], ["20834", "Mercedes-AMG E 63 S Полиция (ДПС)", "Мерседес Е63 Полиция • ДПС • Police Mercedes E63S • policee63smb"], ["20745", "Mercedes-AMG G 63 (W463A 2019)", "Гелик 63 • Гелендваген • Мерседес Г63 АМГ • Mercedes G63 AMG • g6319amg"], ["20957", "Mercedes-AMG GL 63 (X166)", "Мерседес ГЛ 63 АМГ • Mercedes GL 63 AMG • mb63gl"], ["20755", "Mercedes-AMG GLE 63 Coupe", "Мерседес ГЛЕ Купе • Mercedes GLE Coupe • glecoupe"], ["20979", "Mercedes-AMG GLS 63 (X167)", "Мерседес ГЛС 63 АМГ • Mercedes GLS 63 AMG • mb63gls"], ["20999", "Mercedes-AMG GLS 63 Полиция", "Мерседес ГЛС Полиция • ДПС • Police Mercedes GLS • polgls"], ["20805", "Mercedes-AMG GT 63 S 4-Door", "Мерседес АМГ ГТ 63 • Акула • Mercedes GT63 AMG • gt63amg"], ["20919", "Mercedes-AMG GT R", "Мерседес АМГ ГТ Р • Mercedes-AMG GT R • mercamggtr"], ["21038", "Mercedes-AMG ONE", "Мерседес АМГ Ван • Гиперкар • Mercedes-AMG ONE • mbamgone"], ["20857", "Mercedes-AMG S 63 / S 65 (W222)", "Мерседес С63 222 АМГ • Эска 222 • Mercedes S63 W222 AMG • mb222amg"], ["20961", "Mercedes-AMG S 63 E Performance (W223)", "Мерседес С63 223 АМГ • Эска 223 • Mercedes S63 W223 AMG • mb223amg"], ["21080", "Mercedes-AMG SL 63 (R232)", "Мерседес СЛ 63 АМГ • Кабриолет • Mercedes SL 63 AMG • mb63sl"], ["21081", "Mercedes-AMG SL 63 Mansory (R232)", "Мерседес СЛ 63 Мансори • Mercedes SL 63 Mansory • mb63slm"], ["20869", "Mercedes-AMG SL 65 Black Series", "Мерседес СЛ 65 АМГ • Mercedes SL 65 AMG • sl65amg"], ["21103", "Mercedes-Benz 190E 2.5-16 Evolution II (W201)", "Мерседес 190 Эво 2 • Mercedes 190E Evo 2 • mb201wevo"], ["20881", "Mercedes-Benz 280 SL Pagoda (W113)", "Мерседес 280 СЛ Пагода • Mercedes 280SL • merc280sl"], ["20773", "Mercedes-Benz 560 SEC (C126)", "Мерседес 560 СЕК • Mercedes 560 SEC • 560sec"], ["20786", "Mercedes-Benz Actros (тягач)", "Мерседес Актрос • Фура • Тягач • Mercedes Actros • actros"], ["21128", "Mercedes-Benz C-Class (W202 / C192)", "Мерседес С-класс 202 • Цешка старая • Mercedes C-Class • mb192c"], ["20956", "Mercedes-Benz C-Class Coupe (C204)", "Мерседес С204 купе • Цешка купе • Mercedes C204 Coupe • mb204coupe"], ["20920", "Mercedes-Benz CLK GTR", "Мерседес ЦЛК ГТР • Mercedes CLK GTR • mercclkgtr"], ["21040", "Mercedes-Benz CLS-Class (C219)", "Мерседес ЦЛС 219 • Банан • Mercedes CLS C219 • mb219cls"], ["20846", "Mercedes-Benz E-Class (W124)", "Мерседес 124 • Кабанчик • Mercedes W124 • mb124h"], ["20784", "Mercedes-Benz E-Class (W124) Brabus", "Мерседес 124 Брабус • Волчок • Mercedes W124 Brabus • mw124b"], ["20973", "Mercedes-Benz E-Class (W211)", "Мерседес 211 • Ешка 211 • Лупатый • Mercedes E-Class W211 • mb211w"], ["20890", "Mercedes-Benz E-Class (W212)", "Мерседес 212 • Ешка 212 • Mercedes E-Class W212 • mb212e"], ["21022", "Mercedes-Benz EQG (электрический G-Class)", "Мерседес ЕКГ • Электро Гелик • Mercedes EQG • mbeqg"], ["20744", "Mercedes-Benz G 500 4x4²", "Гелик 4х4 • Гелендваген • Мерседес Г500 4x4 • Mercedes G500 4x4 • g4x4amg"], ["21143", "Mercedes-Benz G-Class (W465 / обвес)", "Мерседес Гелендваген новый • Гелик W465 • Mercedes G-Class • mbgevo"], ["21029", "Mercedes-Benz G-Class / Puch G (W460)", "Мерседес Пух Гелик старый • Puch G W460 • mbpuch"], ["21115", "Mercedes-Benz GLE (V167)", "Мерседес ГЛЕ новый • Mercedes GLE V167 • mbglenew"], ["21113", "Mercedes-Benz GLE (W166)", "Мерседес ГЛЕ старый • Mercedes GLE W166 • mbgleold"], ["21114", "Mercedes-Benz GLE Coupe (C292)", "Мерседес ГЛЕ Купе старый • Mercedes GLE Coupe C292 • mbglecold"], ["21059", "Mercedes-Benz S-Class (W220)", "Мерседес 220 • Эска 220 • Mercedes W220 • mb220d"], ["20922", "Mercedes-Benz S-Class (W221)", "Мерседес 221 • Эска 221 • Mercedes W221 • merc221d"], ["20747", "Mercedes-Benz S-Class (W221) Brabus", "Мерседес 221 Брабус • Эска 221 • Mercedes W221 Brabus • mw221b"], ["20858", "Mercedes-Benz S-Class (W222)", "Мерседес 222 • Эска 222 • Mercedes S-Class W222 • mb222s"], ["20962", "Mercedes-Benz S-Class (W223)", "Мерседес 223 • Эска 223 • Mercedes S-Class W223 • mb223s"], ["20782", "Mercedes-Benz SL (классический)", "Мерседес СЛ ретро • Mercedes SL old • mboldsl"], ["20851", "Mercedes-Benz SLR McLaren", "Мерседес СЛР Макларен • Mercedes SLR McLaren • mbmclaren"], ["20867", "Mercedes-Benz SLS AMG", "Мерседес СЛС АМГ • Крыло чайки • Mercedes SLS AMG • mbslsamg"], ["20960", "Mercedes-Benz Sprinter", "Мерседес Спринтер • Микроавтобус • Маршрутка • Mercedes Sprinter • mbsprinter"], ["21120", "Mercedes-Benz Sprinter (W901 автобус)", "Мерседес Спринтер автобус • Маршрутка • Mercedes Sprinter Bus • mb901wbus"], ["21126", "Mercedes-Benz Sprinter (W901 грузовой)", "Мерседес Спринтер грузовой фургон • Mercedes Sprinter Cargo • mb901wcrg"], ["21127", "Mercedes-Benz Sprinter (W907 грузовой)", "Мерседес Спринтер новый фургон • Mercedes Sprinter W907 • mb907wcrg"], ["20923", "Mercedes-Benz Unimog (грузовик)", "Мерседес Унимог грузовик • Mercedes Unimog • unimog"], ["21025", "Mercedes-Benz V-Class", "Мерседес В Класс • Минивэн • Вито • Mercedes V-Class • mbvclass"], ["20838", "Mercedes-Benz X-Class (пикап)", "Мерседес Х Класс пикап • Mercedes X-Class • mbxclass"], ["20958", "Mercedes-Maybach G 650 Landaulet", "Мерседес Майбах Ландоле • Гелик кабриолет • Maybach G650 Landaulet • mblandaulet"], ["21074", "Mercedes-Maybach GLS 600", "Мерседес Майбах ГЛС 600 • Mercedes-Maybach GLS 600 • mb600gls"], ["20753", "Mercedes-Maybach S 600 Pullman", "Мерседес Майбах Пульман • Лимузин • Mercedes Maybach Pullman • pullman"], ["20974", "MINI John Cooper Works (JCW)", "Мини Купер • MINI Cooper JCW • minijcw_rd"], ["20816", "Mitsubishi Lancer Evolution X", "Мицубиси Лансер Эволюшн 10 • Эво 10 • Mitsubishi Lancer Evo X • evox"], ["20924", "Napier-Railton (ретро-болид)", "Напьер Рейлтон ретро • Napier-Railton • napier"], ["21109", "Nissan 180SX", "Ниссан 180СХ • Nissan 180SX • nis180sx"], ["20882", "Nissan 370Z", "Ниссан 370З • Nissan 370Z • nissan370z"], ["20781", "Nissan Silvia S15", "Ниссан Сильвия С15 • Слива • Nissan Silvia S15 • s15nissan"], ["20963", "Nissan Z (400Z / RZ34)", "Ниссан 400З • Ниссан Зет • Nissan 400Z • nissan400f"], ["20926", "Noble M600", "Нобл М600 • Noble M600 • noble"], ["20927", "Pagani Huayra", "Пагани Уайра • Pagani Huayra • paganih"], ["20887", "Porsche 718 Cayman GT4 RS", "Порш 718 Кайман ГТ4 РС • Porsche 718 GT4 RS • por718rs"], ["20864", "Porsche 911", "Порш 911 • Порше 911 • Porsche 911 • 911porsche"], ["21084", "Porsche 911 (992) Mansory", "Порш 911 Мансори • Порше 911 Мансори • Porsche 911 Mansory 992 • por992gm"], ["20928", "Porsche 911 (классический)", "Порш 911 старый ретро • Порше 911 классика • Porsche 911 old • porscheold"], ["21116", "Porsche 911 GT2 (993)", "Порш 911 ГТ2 993 • Порше 993 • Porsche 911 GT2 993 • por993gt"], ["21124", "Porsche 911 GT2 (993) Widebody / RWB", "Порш 911 993 Вайдбоди • РВБ • Porsche 911 993 RWB • por993gtw"], ["21070", "Porsche 911 GT3 RS (992)", "Порш 911 ГТ3 РС • Порше 911 GT3 RS • Porsche 911 GT3 RS • porgt3rs"], ["21078", "Porsche 911 Turbo S (992) Techart / Mansory", "Порш 911 Турбо С • ТекАрт • Порш 900 Эво • Porsche 911 Turbo S • por900evo"], ["21004", "Porsche 911 Полиция", "Порш 911 Полиция • Порше 911 ДПС • Police Porsche 911 • pol911s"], ["20921", "Porsche 918 Spyder", "Порш 918 Спайдер • Порше 918 • Porsche 918 Spyder • porsche918s"], ["20991", "Porsche 959", "Порш 959 • Порше 959 • Porsche 959 • por959s"], ["20751", "Porsche Cayenne (957)", "Порш Кайен • Порше Каен 957 • Porsche Cayenne 957 • por957cay"], ["21023", "Porsche Cayenne Coupe", "Порш Кайен Купе • Порше Каен Купе • Porsche Cayenne Coupe • porcoupe"], ["20891", "Porsche Panamera Turbo S (970)", "Порш Панамера Турбо С • Порше Панамера • Porsche Panamera Turbo S • por970ts"], ["20883", "Porsche Taycan", "Порш Тайкан • Порше Тайкан • Porsche Taycan • taycan_rd"], ["20929", "Quadra Turbo-R V-Tech (Cyberpunk 2077)", "Квадра Киберпанк • Quadra V-Tech Cyberpunk • quadravtech"], ["20977", "RAM 1500 TRX (Dodge)", "Додж Рам ТРХ • Пикап • Dodge RAM TRX • dodgetrx"], ["20837", "Rolls-Royce Cullinan", "Роллс Ройс Куллинан • Ролс Ройс • Rolls-Royce Cullinan • cullinan_rd"], ["21086", "Rolls-Royce Cullinan Series II (Facelift)", "Роллс Ройс Куллинан рестайлинг • Rolls-Royce Cullinan Facelift • cullinanfl"], ["20975", "Rolls-Royce Cullinan Бронированный", "Роллс Ройс Куллинан броня • Бронированный • Rolls-Royce Cullinan Armored • cullinanarm"], ["20980", "Rolls-Royce Phantom VIII", "Роллс Ройс Фантом • Rolls-Royce Phantom • phantom_rd"], ["20976", "Rolls-Royce Phantom Бронированный", "Роллс Ройс Фантом броня • Бронированный • Rolls-Royce Phantom Armored • phantomarm"], ["21082", "Rolls-Royce Spectre", "Роллс Ройс Спектр • Электрокар • Rolls-Royce Spectre • rrspectre"], ["20964", "Saab 9-3 Sport", "Сааб 9-3 • Saab 9-3 • saab93s"], ["20791", "Scania R700 (тягач)", "Скания Р700 • Фура • Тягач • Scania R700 • r700scania"], ["20865", "Shelby Cobra 427", "Шелби Кобра • Shelby Cobra • shelbycobra"], ["20876", "Skoda Octavia vRS", "Шкода Октавия РС • Skoda Octavia vRS • octaviavrs"], ["20877", "Skoda Octavia Полиция (ДПС)", "Шкода Октавия ДПС • Полиция • Skoda Octavia Police • octaviapol"], ["20822", "Subaru Impreza WRX STI", "Субару Импреза ВРХ СТИ • Subaru Impreza WRX STI • imprezawrx_rd"], ["20925", "Subaru Impreza WRX STI (тюнинг)", "Субару Импреза ВРХ • Subaru WRX STI • subaruwrxpel"], ["20965", "Subaru WRX STI", "Субару ВРХ СТИ • Subaru WRX STI • subaruwrx"], ["20827", "Suzuki GSX-R (мотоцикл)", "Мотоцикл Сузуки • Suzuki GSX-R • bikesuzuki"], ["20795", "Tesla Model S (с обвесом Cybertruck)", "Тесла Модел С • Тесла Кибертрак • Tesla Model S • tesla"], ["20817", "Tesla Model X", "Тесла Модел Х • Tesla Model X • teslax_rd"], ["20966", "Toyota 4Runner", "Тойота 4Раннер • Форанер • Toyota 4Runner • toyota4run_rd"], ["20760", "Toyota Camry (XV40 / XV50)", "Тойота Камри • Toyota Camry • camry_rd"], ["20819", "Toyota Camry (XV55)", "Тойота Камри 55 • Toyota Camry • toycamry"], ["20848", "Toyota Camry (XV70)", "Тойота Камри 70 • Toyota Camry 70 • v70camry"], ["20932", "Toyota Camry (XV70) Полиция (ДПС)", "Тойота Камри 70 ДПС • Полиция • Toyota Camry Police • v70camrypol"], ["20756", "Toyota Chaser (JZX100)", "Тойота Чайзер • Чайник • Toyota Chaser 100 • tchaser"], ["21051", "Toyota GR Supra (A90)", "Тойота Супра А90 • Toyota Supra A90 • supra90ad"], ["21152", "Toyota GR Yaris", "Тойота ГР Ярис • Toyota GR Yaris • gryaris"], ["21153", "Toyota GR Yaris (тюнинг / обвес)", "Тойота ГР Ярис тюнинг • Toyota GR Yaris • gryarisvar"], ["20931", "Toyota Land Cruiser 100", "Тойота Ленд Крузер 100 • Крузак 100 • Сотка • Toyota Land Cruiser 100 • tlcsto"], ["20809", "Toyota Land Cruiser 200", "Тойота Ленд Крузер 200 • Крузак 200 • Toyota Land Cruiser 200 • toycruser"], ["21089", "Toyota Land Cruiser 200 (дорестайлинг)", "Тойота Ленд Крузер 200 старый • Крузак 200 • Toyota Land Cruiser 200 old • t200lcold"], ["20983", "Toyota Land Cruiser 300", "Тойота Ленд Крузер 300 • Крузак 300 • Трехсотый • Toyota Land Cruiser 300 • t300lc"], ["20759", "Toyota Mark II", "Тойота Марк 2 • Марковник • Toyota Mark 2 • tomark"], ["20853", "Toyota Mark II (JZX100 Tourer V)", "Тойота Марк 2 100 • Марк Турер В • Toyota Mark 2 100 • mark100t"], ["20875", "Toyota Sprinter Trueno AE86", "Тойота АЕ86 • Хачироку • Инициал Ди • Toyota AE86 • hachi"], ["20967", "Toyota Tundra (пикап)", "Тойота Тундра пикап • Toyota Tundra • toyotatundra"], ["21075", "Vision Mercedes-Maybach 6", "Мерседес Майбах Вижн 6 • Концепт • Vision Mercedes-Maybach 6 • mb6vision"], ["20741", "Volkswagen Beetle", "Фольксваген Жук • Битл • VW Beetle • vwbeetle"], ["20874", "Volkswagen Golf GTI / R", "Фольксваген Гольф • VW Golf • golfv"], ["21148", "Volkswagen Multivan (T6)", "Фольксваген Мультивен Т6 • Микроавтобус • VW Multivan T6 • vw6tmv"], ["21149", "Volkswagen Multivan (T6) Бронированный", "Фольксваген Мультивен броня • Бронированный • VW Multivan Armored • vw6tmvarm"], ["21094", "Volkswagen Passat (B3)", "Фольксваген Пассат Б3 • VW Passat B3 • vwpassat3b"], ["20772", "Volkswagen Scirocco", "Фольксваген Сирокко • VW Scirocco • scirocco"], ["20757", "Volkswagen Touareg (1-е поколение)", "Фольксваген Туарег • VW Touareg • touareg_rd"], ["20968", "Volkswagen Touareg (3-е поколение)", "Фольксваген Туарег новый • VW Touareg new • touaregnew"], ["20787", "Volvo FM13 / FH16 (грузовик)", "Вольво ФМ13 • Вольво ФХ16 • Фура • Volvo FM13 • fm13volvo"], ["20788", "Volvo FMX (грузовик)", "Вольво ФМХ • Грузовик • Самосвал • Volvo FMX • fmxvolvo"], ["20843", "Volvo S60 / V60 Polestar", "Вольво С60 Полестар • Volvo S60 Polestar • volvo60p"], ["20783", "Volvo XC90 (2-е поколение)", "Вольво ХС90 • Volvo XC90 • xc90_new"], ["20828", "W Motors Fenyr SuperSport", "Фенир Суперспорт • W Motors Fenyr SuperSport • fenyr_rd"], ["21154", "Xiaomi SU7", "Сяоми СУ7 • Ксяоми СУ7 • Электрокар • Xiaomi SU7 • xia7su"], ["21155", "Xiaomi SU7 Ultra", "Сяоми СУ7 Ультра • Ксяоми СУ7 Ультра • Xiaomi SU7 Ultra • xia7usu"], ["21071", "Zeekr 001", "Зикр 001 • Электрокар • Zeekr 001 • zee001kr"], ["21156", "Zeekr 9X", "Зикр 9Х • Zeekr 9X • zeekr9x"], ["21157", "Zeekr 9X Mansory", "Зикр 9Х Мансори • Zeekr 9X Mansory • zeekr9xm"], ["21100", "АЗЛК-2141 «Москвич»", "Москвич 2141 • АЗЛК • Moskvich 2141 • azlk2141s"], ["21058", "ВАЗ-2102 («Жигули» универсал)", "Двойка • ВАЗ 2102 • Жигули универсал • Lada 2102 • v2102az"], ["21043", "ВАЗ-2103 («Жигули»)", "Тройка • ВАЗ 2103 • Жигули • Lada 2103 • v2103az"], ["20770", "ВАЗ-2104 («Жигули»)", "Четверка • ВАЗ 2104 • Жигули • Lada 2104 • v2104az"], ["20771", "ВАЗ-2105 («Жигули»)", "Пятерка • ВАЗ 2105 • Жигули • Lada 2105 • v2105az"], ["20836", "ВАЗ-21099 (LADA Sputnik)", "Девяносто девятая • ВАЗ 21099 • Лада 21099 • Lada 21099 • v21099az"], ["20769", "ВАЗ-2110 (LADA 110)", "Десятка • ВАЗ 2110 • Лада 2110 • Lada 2110 • v2110az"], ["20842", "ВАЗ-2112 (LADA 112)", "Двенашка • ВАЗ 2112 • Лада 2112 • Lada 2112 • va2112zs"], ["20841", "ВАЗ-2112 Купе (LADA 112 Coupe)", "Двенашка купе • ВАЗ 2112 купе • Lada 2112 Coupe • va2112zc"], ["21049", "ВАЗ-2113 (LADA Samara)", "Тринашка • ВАЗ 2113 • Лада 2113 • Lada 2113 • v2113az"], ["20765", "ВАЗ-2114 (LADA Samara)", "Четырка • ВАЗ 2114 • Лада 2114 • Lada 2114 • chetirka"], ["20930", "Вездеход «Шерп» (SHERP)", "Вездеход Шерп • Болотоход • SHERP • sherp"], ["20978", "Вертолёт (Maverick №1)", "Вертолет • Маверик • Helicopter Maverick • helicopt1r"], ["20984", "Вертолёт (Maverick №2)", "Вертолет 2 • Маверик • Helicopter 2 • helicopt2r"], ["21090", "ГАЗ-21 «Волга»", "Волга ГАЗ 21 • Двадцать первая • GAZ 21 Volga • gaz21v"], ["21123", "ГАЗ-21 «Волга» (экспортная / хром)", "Волга ГАЗ 21 хром • GAZ 21 Volga • gaz21vg"], ["21087", "ГАЗ-21 «Волга» V12", "Волга 21 В12 • ГАЗ 21 кастом • GAZ 21 V12 • gaz21v12v"], ["21016", "ГАЗ-24 «Волга»", "Волга ГАЗ 24 • Двадцать четвертая • GAZ 24 Volga • gaz24v"], ["20815", "ГАЗ-3102 «Волга»", "Волга 3102 • ГАЗ Волга • GAZ Volga • volga"], ["20748", "ГАЗ-31105 «Волга»", "Волга 31105 • ГАЗ Волга • GAZ Volga 31105 • vol3ga"], ["20774", "ГАЗ-66 («Шишига»)", "ГАЗ 66 • Шишига • Грузовик • GAZ 66 • gaz66a"], ["21020", "ГАЗель NEXT", "Газель Некст • Микроавтобус • Маршрутка • Gazelle Next • gazelnext"], ["20993", "ЗАЗ-1102 «Таврия»", "Таврия • ЗАЗ 1102 • ZAZ Tavria • tavria"], ["21108", "ЗАЗ-965 «Запорожец» («Горбатый»)", "Запорожец Горбатый • ЗАЗ 965 • ZAZ 965 • zaz965a"], ["21034", "ЗАЗ-968М Киберпанк / Кастом", "Запорожец Киберпанк • ЗАЗ кастом • ZAZ Cyber • zazcyber"], ["20933", "ЗИЛ (коммунальный / уборочный)", "ЗИЛ уборочный • Мусоровоз • Коммунальный • ZIL cleaner • zilcleaner"], ["21077", "ЗИЛ-130 (600 л.с. / кастом)", "ЗИЛ 600 сил • ЗИЛ кастом • ZIL 600hp • zil600hp"], ["20792", "ЗИЛ-130 (бортовой грузовик)", "ЗИЛ 130 • Грузовик • ZIL • zilb"], ["20794", "ЗИЛ-131 (грузовик)", "ЗИЛ 131 • Грузовик • ZIL • zil"], ["20824", "Иж Планета / Юпитер (мотоцикл)", "Мотоцикл Иж • Планета • Юпитер • Izh bike • bikeizh"], ["20789", "КАМАЗ (грузовик)", "Камаз • Грузовик • KAMAZ • kamaz"], ["21107", "КАМАЗ Военный (боеприпасы)", "Камаз военный • Армейский • Матовоз • KAMAZ Ammo • kamazammo"], ["21066", "КАМАЗ Мусоровоз", "Камаз мусоровоз • Коммунальный • KAMAZ trash • kamaztrash"], ["21095", "Картинг (АЗЛК / Kart)", "Картинг • Карт • Go-Kart • azlkart"], ["20826", "Квадроцикл (ATV)", "Квадроцикл • Квадрик • Quad bike ATV • bikequadrik"], ["20821", "Кроссовый мотоцикл", "Кроссовый мотоцикл • Питбайк • Dirt bike • bikecross"], ["20790", "МАЗ (грузовик)", "МАЗ • Грузовик • MAZ • maz"], ["20936", "Мотоблок", "Мотоблок • Трактор • Motoblock • motoblock"], ["20935", "Парусная яхта (Marquis)", "Яхта парусная • Лодка • Катер • Sailboat yacht • boatsail"], ["20899", "Спец. / Новый автомобиль (newcar230)", "Новая машина 230 • newcar230 • newcar230"], ["20808", "УАЗ Инкассация", "УАЗ Инкассаторский • Броневик • UAZ Incas • uaz_incas"], ["21026", "УАЗ Патриот Концепт («Русский Прадо»)", "УАЗ Патриот Концепт • Русский Прадо • UAZ Patriot Concept • uazconcept"], ["20810", "УАЗ-3153 (Хантер)", "УАЗ Хантер • УАЗ 3153 • Бобик • UAZ Hunter 3153 • 3153uaz"], ["20761", "УАЗ-452 «Буханка»", "УАЗ Буханка • Таблетка • UAZ Buhanka • buhanka_rd"]];
+const RAW_SKINS = [["1", "Правда (Хиппи)", "Truth • TRUTH"], ["2", "Маккер (Рокер)", "Maccer • brmaccer"], ["3", "Андре", "Andre • brandre"], ["4", "Биг Беар (Худой)", "Big Bear Thin • brbbthin"], ["5", "Биг Беар (Полный)", "Big Bear • brbb"], ["6", "Эммет (Оружейник)", "Emmet • bremmet"], ["8", "Уборщик (Дворник)", "Janitor • brjanitor"], ["42", "Джетро (Механик)", "Jethro • brjethro"], ["65", "Кендл Джонсон", "Kendl Johnson • brkendl"], ["86", "Райдер (В маске / ограбление)", "Ryder Mask • brryder3"], ["119", "Джонни Синдакко (Мафия)", "Johnny Sindacco • brsindaco"], ["149", "Биг Смоук (В бронежилете)", "Big Smoke Vest • brsmokev"], ["208", "Су Зи Му (Триады)", "Su Xi Mu • brsuzie"], ["273", "Ти-Боун Мендес", "T-Bone Mendez • brtbone"], ["289", "Зиро", "Zero • brzero"], ["7", "Мужчина в куртке", "brmale01"], ["9", "Женщина (афро, богатый / в брендовой одежде)", "brbfori"], ["10", "Женщина (афро, в уличной одежде)", "brbfost"], ["11", "Девушка (вегас афро, работник казино)", "brvbfycrp"], ["12", "Девушка (афро, богатый / в брендовой одежде)", "brbfyri"], ["13", "Девушка (афро, в уличной одежде)", "brbfyst"], ["14", "Мужчина (афро, богатый / в брендовой одежде)", "BMORI"], ["15", "Мужчина (афро, в уличной одежде)", "brbmost"], ["16", "Парень (афро, ap)", "brbmyap"], ["17", "Парень (афро, в деловом костюме)", "brbmybu"], ["18", "Парень (афро, в пляжной одежде)", "brbmybe"], ["19", "Диджей", "DJ • BMYDJ"], ["20", "Парень (афро, богатый / в брендовой одежде)", "BMYRI"], ["21", "Парень (афро, криминал / уличный бандит)", "BMYCR"], ["22", "Парень (афро, в уличной одежде)", "BMYST"], ["23", "Велосипедист BMX", "BMX Rider • WMYBMX"], ["24", "Персонаж brwbdyg1", "brwbdyg1"], ["25", "Персонаж brwbdyg2", "brwbdyg2"], ["26", "Турист с рюкзаком", "Backpacker • brwmybp"], ["27", "Строитель в каске 1", "Construction Worker 1 • brwmycon"], ["28", "Парень (афро, уличный дилер)", "brbmydrug"], ["29", "Парень (светлый, уличный дилер)", "brwmydrug"], ["30", "Парень (латино, уличный дилер)", "brhmydrug"], ["31", "Женщина (пустынный светлый, сельский житель)", "brdwfolc"], ["32", "Мужчина (пустынный светлый, сельский житель) 1", "brdwmolc1"], ["33", "Мужчина (пустынный светлый, сельский житель) 2", "brdwmolc2"], ["34", "Парень (пустынный светлый, сельский житель) 1", "brdwmylc1"], ["35", "Мужчина (латино, садовник)", "brhmogar"], ["36", "Гольфист 1", "Golfer 1 • brwmygol1"], ["37", "Гольфист 2", "Golfer 2 • brwmygol2"], ["38", "Женщина (латино, богатый / в брендовой одежде)", "brhfori"], ["39", "Женщина (латино, в уличной одежде)", "brhfost"], ["40", "Девушка (латино, богатый / в брендовой одежде)", "brhfyri"], ["41", "Девушка (латино, в уличной одежде)", "brhfyst"], ["43", "Мужчина (латино, богатый / в брендовой одежде)", "brhmori"], ["44", "Мужчина (латино, в уличной одежде)", "brhmost"], ["45", "Парень (латино, в пляжной одежде)", "brhmybe"], ["46", "Парень (латино, богатый / в брендовой одежде)", "brhmyri"], ["47", "Парень (латино, криминал / уличный бандит)", "brhmycr"], ["48", "Парень (латино, в уличной одежде)", "brhmyst"], ["49", "Мастер кунг-фу (Сенсей)", "Kung Fu Master • bromokung"], ["50", "Автомеханик", "Mechanic • brwmymech"], ["51", "Горный турист 1", "Mountain Hiker 1 • brbmymoun"], ["52", "Горный турист 2", "Mountain Hiker 2 • brwmymoun"], ["53", "Женщина (азиат, богатый / в брендовой одежде)", "brofori"], ["54", "Женщина (азиат, в уличной одежде)", "brofost"], ["55", "Девушка (азиат, богатый / в брендовой одежде)", "brofyri"], ["56", "Девушка (азиат, в уличной одежде)", "brofyst"], ["57", "Мужчина (азиат, богатый / в брендовой одежде)", "bromori"], ["58", "Мужчина (азиат, в уличной одежде)", "bromost"], ["59", "Парень (азиат, богатый / в брендовой одежде)", "bromyri"], ["60", "Парень (азиат, в уличной одежде)", "bromyst"], ["61", "Пилот самолета (Летчик)", "Pilot • brwmyplt"], ["62", "Мужчина (светлый, в домашней одежде)", "brwmopj"], ["63", "Девушка (афро, ночная бабочка)", "brbfypro"], ["64", "Девушка (латино, ночная бабочка)", "brhfypro"], ["66", "Парень (афро, pol) 1", "brbmypol1"], ["67", "Парень (афро, pol) 2", "brbmypol2"], ["68", "Священник (Пастор)", "Preacher • brwmoprea"], ["69", "Девушка (пляжный афро, в уличной одежде)", "brsbfyst"], ["70", "Ученый (Лаборант)", "Scientist • brwmosci"], ["71", "Охранник (Секьюрити)", "Security Guard • brwmysgrd"], ["72", "Парень (пляжный светлый, хиппи) 1", "brswmyhp1"], ["73", "Парень (пляжный светлый, хиппи) 2", "brswmyhp2"], ["75", "Женщина (пляжный светлый, ночная бабочка)", "brswfopro"], ["76", "Стюардесса (Бортпроводница)", "Stewardess • brwfystew"], ["77", "Мужчина (пляжный светлый, бродяга / бездомный) 1", "brswmotr1"], ["78", "Мужчина (светлый, бродяга / бездомный) 1", "brwmotr1"], ["79", "Мужчина (афро, бродяга / бездомный) 1", "brbmotr1"], ["80", "Боксер 1", "Boxer 1 • brvbmybox"], ["81", "Боксер 2", "Boxer 2 • brvwmybox"], ["82", "Двойник Элвиса 1", "Elvis 1 • brvhmyelv"], ["83", "Двойник Элвиса 2", "Elvis 2 • brvbmyelv"], ["84", "Двойник Элвиса 3", "Elvis 3 • brvimyelv"], ["85", "Девушка (вегас светлый, ночная бабочка)", "brvwfypro"], ["87", "Девушка (вегас светлый, в уличной одежде) 1", "brvwfyst1"], ["88", "Женщина (светлый, богатый / в брендовой одежде)", "brwfori"], ["89", "Женщина (светлый, в уличной одежде)", "brwfost"], ["90", "Девушка (светлый, спортсмен на пробежке)", "brwfyjg"], ["91", "Девушка (светлый, богатый / в брендовой одежде)", "brwfyri"], ["92", "Девушка (светлый, на роликах)", "brwfyro"], ["93", "Девушка (светлый, в уличной одежде)", "brwfyst"], ["94", "Мужчина (светлый, богатый / в брендовой одежде)", "brwmori"], ["95", "Мужчина (светлый, в уличной одежде)", "brwmost"], ["96", "Парень (светлый, спортсмен на пробежке)", "brwmyjg"], ["97", "Парень (светлый, пляжный спасатель)", "brwmylg"], ["98", "Парень (светлый, богатый / в брендовой одежде)", "brwmyri"], ["99", "Парень (светлый, на роликах)", "brwmyro"], ["100", "Парень (светлый, криминал / уличный бандит)", "brwmycr"], ["101", "Парень (светлый, в уличной одежде)", "brwmyst"], ["102", "Бандит Баллас 1 (ОПГ)", "Ballas 1 • brballas1"], ["103", "Бандит Баллас 2 (ОПГ)", "Ballas 2 • brballas2"], ["104", "Бандит Баллас 3 (ОПГ)", "Ballas 3 • brballas3"], ["105", "Бандит Грув Стрит 1 (ОПГ)", "Grove Street 1 • brfam1"], ["106", "Бандит Грув Стрит 2 (ОПГ)", "Grove Street 2 • brfam2"], ["107", "Бандит Грув Стрит 3 (ОПГ)", "Grove Street 3 • brfam3"], ["108", "Бандит Вагос 1 (ОПГ)", "Los Santos Vagos 1 • brlsv1"], ["109", "Бандит Вагос 2 (ОПГ)", "Los Santos Vagos 2 • brlsv2"], ["110", "Бандит Вагос 3 (ОПГ)", "Los Santos Vagos 3 • brlsv3"], ["111", "Мафиози в костюме 1", "Mafia 1 • brmaffa"], ["112", "Мафиози в костюме 2", "Mafia 2 • brmaffb"], ["113", "Босс мафии (Авторитет)", "Mafia Boss • brmafboss"], ["114", "Бандит Ацтек 1 (ОПГ)", "Varrios Los Aztecas 1 • brvla1"], ["115", "Бандит Ацтек 2 (ОПГ)", "Varrios Los Aztecas 2 • brvla2"], ["116", "Бандит Ацтек 3 (ОПГ)", "Varrios Los Aztecas 3 • brvla3"], ["117", "Боец Триад 1 (Китайская мафия)", "Triad 1 • brtriada"], ["118", "Боец Триад 2 (Китайская мафия)", "Triad 2 • brtriadb"], ["120", "Босс Триад", "Triad Boss • brtriboss"], ["121", "Бандит Да Нанг Бойз 1", "Da Nang Boys 1 • brdnb1"], ["122", "Бандит Да Нанг Бойз 2", "Da Nang Boys 2 • brdnb2"], ["123", "Бандит Да Нанг Бойз 3", "Da Nang Boys 3 • brdnb3"], ["124", "Русская мафия 1 (Браток)", "Russian Mafia 1 • brvmaff1"], ["125", "Русская мафия 2 (Браток)", "Russian Mafia 2 • brvmaff2"], ["126", "Русская мафия 3 (Браток)", "Russian Mafia 3 • brvmaff3"], ["127", "Русская мафия 4 (Браток)", "Russian Mafia 4 • brvmaff4"], ["128", "Персонаж brdnmylc", "brdnmylc"], ["129", "Персонаж brdnfolc1", "brdnfolc1"], ["130", "Персонаж brdnfolc2", "brdnfolc2"], ["131", "Персонаж brdnfylc", "brdnfylc"], ["132", "Персонаж brdnmolc1", "brdnmolc1"], ["133", "Персонаж brdnmolc2", "brdnmolc2"], ["134", "Мужчина (пляжный афро, бродяга / бездомный) 2", "brsbmotr2"], ["135", "Мужчина (пляжный светлый, бродяга / бездомный) 2", "brswmotr2"], ["136", "Парень (пляжный афро, бродяга / бездомный) 3", "brsbmytr3"], ["137", "Мужчина (пляжный светлый, бродяга / бездомный) 3", "brswmotr3"], ["138", "Девушка (светлый, в пляжной одежде)", "brwfybe"], ["139", "Девушка (афро, в пляжной одежде)", "brbfybe"], ["140", "Девушка (латино, в пляжной одежде)", "brhfybe"], ["141", "Девушка (пляжный азиат, в деловом костюме)", "brsofybu"], ["142", "Парень (пляжный афро, в уличной одежде)", "brsbmyst"], ["143", "Парень (пляжный афро, криминал / уличный бандит)", "brsbmycr"], ["144", "Парень (афро, гангстер)", "brbmycg"], ["145", "Девушка (светлый, уличный маргинал)", "brwfycrk"], ["146", "Парень (латино, уличный бандит)", "brhmycm"], ["147", "Парень (светлый, в деловом костюме)", "brwmybu"], ["148", "Девушка (афро, в деловом костюме)", "brbfybu"], ["150", "Девушка (светлый, в деловом костюме)", "brwfybu"], ["151", "Девушка (пустынный светлый, сельский житель) 1", "brdwfylc1"], ["152", "Девушка (светлый, ночная бабочка)", "brwfypro"], ["153", "Строитель 2", "Construction Worker 2 • brwmyconb"], ["154", "Парень (светлый, в пляжной одежде)", "brwmybe"], ["155", "Курьер пиццы (Доставщик)", "Pizza Boy • brwmypizz"], ["156", "Парикмахер (Барбер)", "Barber • brbmobar"], ["157", "Персонаж brcwfyhb", "brcwfyhb"], ["158", "Персонаж brcwmofr", "brcwmofr"], ["159", "Персонаж brcwmohb1", "brcwmohb1"], ["160", "Персонаж brcwmohb2", "brcwmohb2"], ["161", "Персонаж brcwmyfr", "brcwmyfr"], ["162", "Персонаж brcwmyhb1", "brcwmyhb1"], ["163", "Вышибала (Охранник клуба) 1", "Bouncer 1 • brbmyboun"], ["164", "Вышибала (Охранник клуба) 2", "Bouncer 2 • brwmyboun"], ["165", "Человек в черном (Агент) 1", "Man in Black 1 • brwmomib"], ["166", "Человек в черном (Агент) 2", "Man in Black 2 • brbmymib"], ["167", "Портье (Швейцар отеля)", "Bellhop • brwmybell"], ["168", "Мужчина (афро, пожилой житель)", "brbmochil"], ["169", "Девушка (пляжный азиат, богатый / в брендовой одежде)", "brsofyri"], ["170", "Парень (пляжный азиат, в уличной одежде)", "brsomyst"], ["171", "Парень (вегас светлый, посетитель казино)", "brvwmybjd"], ["172", "Девушка (вегас светлый, работник казино)", "brvwfycrp"], ["173", "Бандит Рифа 1 (ОПГ)", "San Fierro Rifa 1 • brsfr1"], ["174", "Бандит Рифа 2 (ОПГ)", "San Fierro Rifa 2 • brsfr2"], ["175", "Бандит Рифа 3 (ОПГ)", "San Fierro Rifa 3 • brsfr3"], ["176", "Бармен 1", "Bartender 1 • brbmybar"], ["177", "Бармен 2", "Bartender 2 • brwmybar"], ["178", "Девушка (светлый, в клубном наряде)", "brwfysex"], ["179", "Продавец оружия (Амму-Нация)", "Ammu-Nation Clerk • brwmyammo"], ["180", "Тату-мастер", "Tattoo Artist • brbmytatt"], ["181", "Парень (вегас светлый, криминал / уличный бандит)", "brvwmycr"], ["182", "Крупье казино 1", "Casino Dealer 1 • brvbmocd"], ["183", "Парень (вегас афро, криминал / уличный бандит)", "brvbmycr"], ["184", "Парень (вегас латино, криминал / уличный бандит)", "brvhmycr"], ["185", "Парень (пляжный афро, богатый / в брендовой одежде)", "brsbmyri"], ["186", "Парень (пляжный азиат, богатый / в брендовой одежде)", "brsomyri"], ["187", "Парень (пляжный азиат, в деловом костюме)", "brsomybu"], ["188", "Парень (пляжный светлый, в уличной одежде)", "brswmyst"], ["189", "Парковщик отеля 1", "Valet 1 • brwmyva"], ["190", "Девушка-полицейский", "Cop Girl • brcopgrl3"], ["191", "Девушка с оружием", "Gun Girl • brgungrl3"], ["192", "Девушка-механик", "Mechanic Girl • brmecgrl3"], ["193", "Медсестра (Врач девушка)", "Nurse Girl • brnurgrl3"], ["194", "Девушка-крупье (Казино)", "Croupier Girl • brcrogrl3"], ["195", "Девушка из банды", "Gang Girl • brgangrl3"], ["196", "Персонаж brcwfofr", "brcwfofr"], ["197", "Персонаж brcwfohb", "brcwfohb"], ["198", "Персонаж brcwfyfr1", "brcwfyfr1"], ["199", "Персонаж brcwfyfr2", "brcwfyfr2"], ["200", "Персонаж brcwmyhb2", "brcwmyhb2"], ["201", "Девушка (пустынный светлый, сельский житель) 2", "brdwfylc2"], ["202", "Парень (пустынный светлый, сельский житель) 2", "brdwmylc2"], ["203", "Парень (азиат, боец карате)", "bromykara"], ["204", "Парень (светлый, боец карате)", "brwmykara"], ["205", "Кассир Бургер Шот", "Burger Shot Cashier • brwfyburg"], ["206", "Крупье казино 2", "Casino Dealer 2 • brvwmycd"], ["207", "Девушка (вегас латино, ночная бабочка)", "brvhfypro"], ["209", "Мужчина (азиат, продавец лапши)", "bromonood"], ["210", "Мужчина (азиат, лодочник / моряк)", "bromoboat"], ["211", "Продавщица магазина одежды", "Clothes Shop Girl • brwfyclot"], ["212", "Мужчина (вегас светлый, бродяга / бездомный) 1", "brvwmotr1"], ["213", "Мужчина (вегас светлый, бродяга / бездомный) 2", "brvwmotr2"], ["214", "Девушка (вегас светлый, официантка)", "brvwfywai"], ["215", "Женщина (пляжный афро, богатый / в брендовой одежде)", "brsbfori"], ["216", "Девушка (пляжный светлый, богатый / в брендовой одежде)", "brswfyri"], ["217", "Продавец магазина одежды", "Clothes Shop Guy • brwmyclot"], ["218", "Женщина (пляжный афро, в уличной одежде)", "brsbfost"], ["219", "Девушка (пляжный афро, богатый / в брендовой одежде)", "brsbfyri"], ["220", "Крупье казино 3", "Casino Dealer 3 • brsbmocd"], ["221", "Мужчина (пляжный афро, богатый / в брендовой одежде)", "brsbmori"], ["222", "Мужчина (пляжный афро, в уличной одежде)", "brsbmost"], ["223", "Парень (пляжный латино, криминал / уличный бандит)", "brshmycr"], ["224", "Женщина (пляжный азиат, богатый / в брендовой одежде)", "brsofori"], ["225", "Женщина (пляжный азиат, в уличной одежде)", "brsofost"], ["226", "Девушка (пляжный азиат, в уличной одежде)", "brsofyst"], ["227", "Мужчина (пляжный азиат, в деловом костюме)", "brsomobu"], ["228", "Мужчина (пляжный азиат, богатый / в брендовой одежде)", "brsomori"], ["229", "Мужчина (пляжный азиат, в уличной одежде)", "brsomost"], ["230", "Мужчина (пляжный светлый, бродяга / бездомный) 5", "brswmotr5"], ["231", "Женщина (пляжный светлый, богатый / в брендовой одежде)", "brswfori"], ["232", "Женщина (пляжный светлый, в уличной одежде)", "brswfost"], ["233", "Девушка (пляжный светлый, в уличной одежде)", "brswfyst"], ["234", "Крупье казино 4", "Casino Dealer 4 • brswmocd"], ["235", "Мужчина (пляжный светлый, богатый / в брендовой одежде)", "brswmori"], ["236", "Мужчина (пляжный светлый, в уличной одежде)", "brswmost"], ["237", "Девушка (пляжный латино, ночная бабочка)", "brshfypro"], ["238", "Девушка (пляжный афро, ночная бабочка)", "brsbfypro"], ["239", "Мужчина (пляжный светлый, бродяга / бездомный) 4", "brswmotr4"], ["240", "Парень (пляжный светлый, богатый / в брендовой одежде)", "brswmyri"], ["241", "Персонаж brsmyst", "brsmyst"], ["242", "Персонаж brsmyst2", "brsmyst2"], ["243", "Персонаж brsfypro", "brsfypro"], ["244", "Девушка (вегас афро, в уличной одежде) 2", "brvbfyst2"], ["245", "Девушка (вегас афро, ночная бабочка)", "brvbfypro"], ["246", "Девушка (вегас латино, в уличной одежде) 3", "brvhfyst3"], ["247", "Байкер 1 (Мотоклуб)", "Biker 1 • brbikera"], ["248", "Байкер 2 (Мотоклуб)", "Biker 2 • brbikerb"], ["249", "Сутенер в шубе", "Pimp • brbmypimp"], ["250", "Парень (пляжный светлый, криминал / уличный бандит)", "brswmycr"], ["251", "Девушка (светлый, пляжный спасатель)", "brwfylg"], ["252", "Парковщик отеля 2", "Valet 2 • brwmyva2"], ["253", "Мужчина (афро, охранник)", "brbmosec"], ["254", "Байкер 3 (Мотоклуб)", "Biker 3 • brbikdrug"], ["255", "Шеф-повар", "Chef • WMYCH"], ["256", "Девушка (пляжный афро, танцовщица)", "brsbfystr"], ["257", "Девушка (пляжный светлый, танцовщица)", "brswfystr"], ["258", "Персонаж brheck1", "brheck1"], ["259", "Персонаж brheck2", "brheck2"], ["260", "Строитель 3", "Construction Worker 3 • brbmycon"], ["261", "Крупье казино 5", "Casino Dealer 5 • brwmycd1"], ["262", "Крупье казино 6", "Casino Dealer 6 • brbmocd"], ["263", "Девушка (вегас светлый, wa) 2", "brvwfywa2"], ["264", "Продавец мороженого (Клоун)", "Ice Cream Man • brwmoice"], ["265", "Офицер Фрэнк Тенпенни (Коп)", "Officer Tenpenny • brtenpen"], ["266", "Офицер Эдди Пуласки (Коп)", "Officer Pulaski • brpulaski"], ["267", "Офицер Джимми Эрнандес (Коп)", "Officer Hernandez • brhern"], ["268", "Дуэйн", "Dwayne • brdwayne"], ["269", "Биг Смоук", "Big Smoke • brsmoke"], ["270", "Свит Джонсон", "Sweet • brsweet"], ["271", "Райдер", "Ryder • brryder2"], ["272", "Марко Форелли (Мафия)", "Marco Forelli • brforelli"], ["274", "Медик (Врач скорой помощи ЛС)", "Парамедик • Paramedic LS • brlaemt1"], ["275", "Медик (Врач скорой помощи ЛВ)", "Парамедик • Paramedic LV • brlvemt1"], ["276", "Медик (Врач скорой помощи СФ)", "Парамедик • Paramedic SF • brsfemt1"], ["277", "Пожарный ЛС (МЧС)", "Fireman LS • brlafd1"], ["278", "Пожарный ЛВ (МЧС)", "Fireman LV • brlvfd1"], ["279", "Пожарный СФ (МЧС)", "Fireman SF • brsffd1"], ["280", "Полицейский ЛС (ППС / МВД)", "LSPD Officer • brlapd1"], ["281", "Полицейский СФ (ППС / МВД)", "SFPD Officer • brsfpd1"], ["282", "Полицейский ЛВ (ППС / МВД)", "LVPD Officer • brlvpd1"], ["283", "Шериф (Сельская полиция / Участковый)", "Country Sheriff • brcsher"], ["284", "Мотополицейский (ДПС / Мотобат)", "Motorbike Cop • brlapdm1"], ["285", "Боец СВАТ (ОМОН / Спецназ)", "SWAT • brswat"], ["286", "Агент ФБР (ФСБ)", "FBI Agent • brfbi"], ["287", "Военный (Армия / Солдат)", "Army Soldier • brarmy"], ["288", "Шериф пустыни (Полиция)", "Desert Sheriff • brdsher"], ["290", "Кен Роузенберг (Адвокат)", "Ken Rosenberg • brrose"], ["291", "Кент Пол", "Kent Paul • brpaul"], ["292", "Цезарь Виальпандо", "Cesar Vialpando • brcesar"], ["293", "Оу-Джи Лок (Рэпер)", "OG Loc • brogloc"], ["294", "Ву Зи Му (Слепой босс Триад)", "Woozie • brwuzimu"], ["295", "Майк Торино (Агент)", "Mike Toreno • brtorino"], ["296", "Джиззи Би (Сутенер)", "Jizzy B • brjizzy"], ["297", "Мэдд Догг (Рэпер)", "Madd Dogg • brmaddogg"], ["298", "Каталина", "Catalina • brcat"], ["299", "Клод (GTA 3)", "Claude • brclaude"], ["17512", "Дак Бобер (Мужской)", "Duck Beaver Man • AK_Dckbbr_man"], ["17513", "Энцо (Бандит)", "Enzo Man • AK_Enzo_man"], ["3436", "Девушка-гольфистка", "Golf Girl • AK_Golf_girl"], ["17515", "Парень в кожанке", "Leather Jacket Man • AK_KojnkKR_man"], ["17516", "Провокатор (Мужской)", "Provokator Man • AK_Prvrk_man"], ["17519", "Айко (Мужской)", "Aiko Man • AK_aiko_man"], ["17521", "Черный монстр (Мужской)", "Black Monster Man • AK_blckmnst_man"], ["17522", "Бульдозер (Мужской)", "Bulldozer Man • AK_bldzr_man"], ["17523", "Барыга / Брокер (Мужской)", "Broker Man • AK_brk_man"], ["3437", "Бизнес-леди (Деловой костюм)", "Business Lady • AK_bsnsldy_girl"], ["17524", "Доминик (Мужской)", "Dominic Man • AK_dmnk_man"], ["17527", "Доставщик (Курьер)", "Delivery Man • AK_dstvsh_man"], ["3518", "Девушка Флешка", "Flashka Girl • AK_flshk_girl"], ["17531", "Футболист Лео (Месси)", "Footballer Leo • AK_ftblstleo_man"], ["17535", "Грек Френд (Мужской)", "Greek Friend Man • AK_grkfrnd_man"], ["17536", "Гот Человек-паук", "Goth Spider Man • AK_gthspdr_man"], ["3527", "Хелпер (Администратор девушка)", "Helper Female • AK_helper_F"], ["17538", "Парень в худи", "Hoodie Man • AK_hoodymn_man"], ["17539", "Джокер / Скала", "Joker Skala Man • AK_jkrsklas_man"], ["17540", "ДжоДжо (Аниме)", "JoJo Man • AK_jojo_man"], ["17543", "Колбач (Мужской)", "Kolbach Man • AK_klbch_man"], ["17544", "Короч (Мужской)", "Koroch Man • AK_krch_man"], ["17545", "Карлан Уок (Мужской)", "Karlan Walk Man • AK_krlnwk_man"], ["17546", "Парень в куртке", "Jacket Man • AK_krtkmlh_man"], ["17548", "Ледяной Мачете", "Ice Machete Man • AK_ldnmcht_man"], ["17549", "Мужчина в костюме", "Larich Suit Man • AK_lrchsuit_man"], ["17550", "Механик Марк", "Mechanic Mark • AK_mhnkmrk_man"], ["17551", "Мажор в кожанке", "Major Man • AK_mjrkj_man"], ["17552", "МКВ (Мужской)", "MKV Man • AK_mkv_man"], ["17553", "Монстр Вар 1", "Monster War 1 • AK_mnstvar1_man"], ["3606", "Девушка в ночном стиле", "Night Girl • AK_nchgbdd_girl"], ["17557", "Питер Тернер", "Peter Turner • AK_ptrtrnr_man"], ["17559", "Школьник (Подросток)", "Schoolboy • AK_schlcch_man"], ["17560", "Серый (Мужской)", "Ser Man • AK_ser_man"], ["17562", "Штурмовик-атлет", "Storm Athlete • AK_shtrmatlt_man"], ["17563", "Штурмовик", "Stormtrooper Man • AK_shtrmthn_man"], ["17564", "Снейк (Змей)", "Snake Man • AK_snk_man"], ["17565", "Спринтер (Бегун)", "Sprinter Man • AK_sprntr_man"], ["3697", "Стримерша", "Streamer Girl • AK_strmrsh_girl"], ["17567", "Трансформер", "Transformer Man • AK_strnfrmr_man"], ["17568", "Стритрейсер (Гонщик)", "Street Racer • AK_strtrser_man"], ["17569", "Свидетель из Фрязино", "Svidetel • AK_svdtl_M"], ["6125", "Девушка в кожаной куртке", "Leather Jacket Girl • AK_zhnkjkrtk_girl"], ["17575", "Азамат (Веселый)", "Fun Azamat • AO_FunAzamat_M"], ["17576", "Главная героиня (Девушка)", "GG Female • AO_GG_F"], ["17577", "Главный герой (Парень)", "GG Male • AO_GG_M"], ["17580", "Продвинутый главный герой", "Advanced GG Male • AO_adv_GG_M"], ["6127", "Анна Нокс", "Anna Nox • AO_annanox_girl"], ["6129", "Девушка-доставщица (Курьер)", "Delivery Girl • AO_dstvsh_girl"], ["17581", "Сотрудник ФСИН (Охрана тюрьмы)", "FSIN Officer • AO_fsin46_man"], ["6138", "Луна (Зимний образ)", "Luna Winter • AO_lunawnt_girl"], ["17582", "Марк Опт", "Mark Opt • AO_markopt_man"], ["17583", "Хулиган", "Hooligan Man • AO_mchhlgn_man"], ["6140", "Соня", "Sonya Girl • AO_sonya_girl"], ["17586", "Стример", "Streamer Man • AO_streamer_man"], ["17587", "Ветеран боевых действий (Военный)", "Veteran Man • AO_veteran_man"], ["6143", "Бандитка 1", "Banditka 1 • BanditkaOne"], ["6157", "Бандитка 3", "Banditka 3 • BanditkaThree"], ["6158", "Бандитка 2", "Banditka 2 • BanditkaTwo"], ["17589", "Филин (Мужской персонаж)", "Filin Man • EI_Filin_man"], ["17591", "Ростик Блогер", "Rostik Blogger • EI_Rostik_Blogger"], ["6166", "Анна Менеджер", "Anna Manager • IB_Annamngr_girl"], ["6167", "Девушка Форвард", "Forward Girl • IB_Forward_Girl"], ["17592", "Юный чемпион (Спортсмен)", "Junior Champion • IB_Jun_Champ_M"], ["17593", "Тыквоголовый (Хэллоуин)", "Pumpkin Man • IB_LVPmpmkin_man"], ["6168", "Лиза Д", "Lisa D • IB_Lisa_D"], ["6735", "Девушка-следователь", "Investigator Girl • IB_SledLov_girl"], ["17595", "Виктор Гонщик", "Victor Racer • IB_Victor_Racer"], ["17596", "Янг НВ (Молодой)", "Young NV • IB_Yngnv_man"], ["17597", "Руслан в джерси", "Ruslan Jersey • IB_rslnjrs_man"], ["6736", "Девушка IC", "IC Girl • ICgirl"], ["6737", "Девушка-адвокат", "Advocate Girl • IE_Advct_girl"], ["17602", "Рино (Мужской персонаж)", "Rino Man • IE_Rino_man"], ["17604", "Спасатель (МЧС)", "Rescuer Male • IE_rescuer_M"], ["6739", "Снежана (Зимняя девушка)", "Snezhana Girl • IE_snzhn_girl"], ["6741", "Анна", "Anna Girl • KL_Anna_girl"], ["6744", "Девушка-администратор", "Admin Girl • KL_admsk_girl"], ["6746", "Девушка Пауэрс", "Powers Girl • KL_bpwrrs_girl"], ["6753", "Девушка в оверсайз джинсах", "Oversize Jeans Girl • KL_grl_osJeens"], ["17609", "Парень в белом Off-White", "White Off-White Man • KL_man_WhiteOffWh"], ["17611", "Парень в бейсбольном стиле", "Baseball Style Man • KL_man_bsbStl"], ["6757", "Девушка в шубе", "Fur Coat Girl • KL_njrshb_girl"], ["17613", "Ниндзя Фэшн (Уличный стиль)", "Ninja Fashion Man • KL_nnjfshn_man"], ["6759", "Девушка в розовом спортивном костюме", "Pink Sport Girl • KL_pnkblsprt_girl"], ["6760", "Девушка в розовом топе и джинсах", "Pink Top Jeans Girl • KL_pnktpjn_girl"], ["17619", "Парень в белой кепке", "White Cap Man • KL_wtcpv_men"], ["6763", "Девушка в белом образе", "White Outfit Girl • KL_wtjrbh_girl"], ["17622", "Детектив Седов (Следователь)", "Detective Sedov • MK_DtcSedov_M"], ["17623", "Яр Зимин", "Yar Zimin • MK_YarZimin_man"], ["17626", "АСБК (Мужской)", "ASBC Man • MK_asbc_man"], ["17635", "Бомж (Бездомный)", "Homeless Man • MK_bjbom_man"], ["17638", "Парень в рубашке с пальмами", "Palm Shirt Man • MK_bpalm_man"], ["17643", "Уличный парень", "Street Man • MK_bstreetp_man"], ["6772", "Кибер-леди (Киберпанк)", "Cyber Lady • MK_cyberlady_girl"], ["17650", "Гача (Мужской)", "Gacha Man • MK_gcha_man"], ["6775", "Девушка-гитаристка", "Guitarist Girl • MK_gtrh_girl"], ["17652", "Хан Соло (Звездные войны)", "Han Solo • MK_hansolo_man"], ["17653", "Хелпер (Администратор парень)", "Helper Male • MK_helper_M"], ["6777", "Девушка Ожва", "Ojwva Girl • MK_ojwva_girl"], ["6778", "Полина (Ученая)", "Polina Scientist • MK_polinsci_girl"], ["17668", "Старший брат (Браток)", "Big Brother • MK_sbrat_man"], ["6780", "Девушка в вязаном джемпере", "Knitted Sweater Girl • MK_vzndrm_girl"], ["6783", "Девушка ВГКБ", "WGKB Girl • MK_wgkb_girl"], ["17680", "Парень в белом костюме", "White Suit Man • MK_wsbt_man"], ["17687", "Парень с розовым афро", "Pink Afro • PinkAfro_KL"], ["6785", "Девушка в военной форме (Армия)", "Army Girl • RK_Army_girl"], ["6793", "Стас Кинг", "Stas King • RK_StsKng_man"], ["6794", "Тома", "Toma Girl • RK_Toma_girl"], ["6795", "Вики", "Vicky Girl • RK_Vicky_girl"], ["6798", "Дайвер (Водолаз)", "Deep Diver • RK_dpdvr_M"], ["6799", "Фетч (Мужской)", "Fetch Man • RK_ftch_M"], ["6850", "Искра", "Iskra Girl • RK_iskra_girl"], ["6852", "Дядя Слава", "Uncle Slava • RK_unclslv_man"], ["6855", "Кудрявый (Мужской)", "Curly Man • RM_cdrl_M"], ["6858", "Руслан ДР", "Ruslan DR • RuslanDr_D"], ["6863", "Алекс КР", "Alex KR • SC_Alexkr_man"], ["6865", "Артем", "Artem • SC_Artem_man"], ["6880", "Райан (Гослинг)", "Ryan • SC_Rayan_man"], ["6883", "София", "Sofia Girl • SC_Sofia_girl"], ["6884", "Страж (Охранник / Силовик)", "Guard Straj • SC_Straj_man"], ["6887", "Трэш-девушка (Панк)", "Trash Girl • SC_Trash_girl_01"], ["6888", "Тайлер (Дерден)", "Tyler • SC_Tyler_man"], ["6892", "Здоровяк (Качок)", "Big Guy • SC_big_guy_man"], ["6893", "Девушка БДЖС", "BJSGC Girl • SC_bjsgc_girl"], ["6895", "Девушка БСБП", "BSBP Girl • SC_bsbp_girl"], ["6902", "Моргенштерн (Рэпер)", "Morgenshtern • SC_morg_man"], ["6909", "Девушка в белом топе", "White Top Girl • SC_wtwp_girl"], ["6910", "Девушка в юбке", "Skirt Girl • SC_yjgb_girl"], ["6930", "Девушка в повседневной одежде", "Casual Girl • casualgirl"], ["6931", "Девушка в классическом костюме", "Classic Suit Girl • classicsuitgirl4"], ["6951", "Девушка в розовом", "Girl in Pink • girlpink"], ["6952", "Девушка в кожаной косухе", "Girl in Leather Jacket • girlwithkosyha"], ["6968", "Девушка-офицер полиции", "LAPD Female Officer • lapdpd1"], ["6979", "Сотрудник МЧС 1 (Пожарный)", "MCHS Fireman 1 • mchs_fireman"], ["6980", "Сотрудник МЧС 2 (Пожарный)", "MCHS Fireman 2 • mchs_fireman_2"], ["7003", "Девушка в спортивном костюме 1", "Sport Suit Girl 1 • sportsuitgirl1"], ["7004", "Девушка в спортивном костюме 2", "Sport Suit Girl 2 • sportsuitgirl2"], ["7005", "Девушка в стеганой куртке", "Quilted Jacket Girl • stegGirl"], ["7006", "Стрит-арт девушка (Художница)", "Street Art Girl • streetartgirl_KL"], ["7008", "Брутальный Марк (Летний)", "Summer Brutal Mark • summerbrutalmark"], ["7159", "Женщина из мафии (Крестная мать)", "Mafia Woman • mafiawom"], ["7184", "Пожилой мужчина (РГ) 1", "Old Man RG 1 • rgomori"], ["7185", "Пожилой мужчина (РГ) 2", "Old Man RG 2 • rgomost"], ["7212", "Русич 1 (Славянин / Богатырь)", "Rusich Male 1 • rusichm1"], ["7213", "Русич 2 (Славянин / Богатырь)", "Rusich Male 2 • rusichm2"], ["7214", "Русич 3 (Славянин / Богатырь)", "Rusich Male 3 • rusichm3"], ["7215", "Русич девушка (Славянка)", "Rusich Female • rusichw1"], ["7227", "Шахтер в каске (Рабочий)", "Miner • shahtm"], ["7260", "Правда (Альтернативный)", "Truth Alt • truth1"], ["7269", "Боксер (РГ)", "Boxer RG • rgvbmybox"], ["7281", "Девушка-бегунья (Фитнес)", "Jogger Girl RG • rgwfyjg"], ["7285", "Пожилой мужчина в пижаме", "Old Man in Pajamas • rgwmopj"], ["7292", "Горный турист (РГ)", "Mountain Hiker RG • rgwmymoun"], ["7301", "Японец 1 (Якудза / Азиат)", "Japanese Male 1 • yapm1"], ["7302", "Японец 2 (Якудза / Азиат)", "Japanese Male 2 • yapm2"], ["7303", "Японец 3 (Якудза / Азиат)", "Japanese Male 3 • yapm3"], ["7304", "Японка (Азиатка)", "Japanese Female • yapw1"], ["25960", "Бурый медведь (Животное)", "Медведь • Brown Bear • sv_bear"], ["25961", "Белый медведь (Животное)", "Полярный медведь • Polar Bear • sv_bear_w"], ["25962", "Олень (Животное)", "Deer • sv_deer"], ["25963", "Волк (Животное)", "Wolf • sv_wolf"], ["25964", "Снеговик", "Snowman • sv_snowman"], ["25965", "Гоуст (Call of Duty)", "Призрак • Ghost • sm28_ghost"], ["25966", "Владимир Макаров (Call of Duty)", "Макаров • Makarov • sm28_makarov"], ["25967", "Соуп Мактавиш (Call of Duty)", "Соуп • Soap • sm28_soap"], ["25968", "Участник экспедиции (Полярник)", "Экспедиция • Expedition • sm28_expedition"], ["25969", "Ночной альпинист (Скалолаз)", "Альпинист • Night Climber • sm28_night_climber"], ["25970", "Спасатель (Зимний)", "Спасатель • Rescue • sm28_rescue"], ["25971", "Чак Норрис", "Chuck Norris • chucknorris"]];
+
+const DEFAULT_CMDS = [
+  { id: "fixveh", icon: "🔧", title: "Починить авто", cmdSelf: "/fixveh", cmdPlayer: "/fixveh {player}", aliases: "ремонт починка тачка авто" },
+  { id: "fuel", icon: "⛽", title: "Заправить авто", cmdSelf: "/fuel 100", cmdPlayer: "/fuel {player} 100", aliases: "бензин топливо заправка" },
+  { id: "sethp", icon: "❤️", title: "Выдать 100 HP", cmdSelf: "/sethp 100", cmdPlayer: "/sethp {player} 100", aliases: "хп здоровье хил" },
+  { id: "setarm", icon: "🛡️", title: "Выдать 100 Брони", cmdSelf: "/setarm 100", cmdPlayer: "/setarm {player} 100", aliases: "броня армор" },
+  { id: "goto", icon: "📍", title: "ТП к игроку", cmdSelf: "/goto {player}", cmdPlayer: "/goto {player}", aliases: "телепорт слежка" },
+  { id: "gethere", icon: "🧲", title: "ТП игрока к себе", cmdSelf: "/gethere {player}", cmdPlayer: "/gethere {player}", aliases: "телепорт сюда" },
+  { id: "spec", icon: "👁️", title: "Следить (Recon)", cmdSelf: "/re {player}", cmdPlayer: "/re {player}", aliases: "рекон слежка" },
+  { id: "freeze", icon: "❄️", title: "Заморозить", cmdSelf: "/freeze {player}", cmdPlayer: "/freeze {player}", aliases: "фриз заморозка" },
+  { id: "unfreeze", icon: "🔥", title: "Разморозить", cmdSelf: "/unfreeze {player}", cmdPlayer: "/unfreeze {player}", aliases: "анфриз" },
+  { id: "slap", icon: "👋", title: "Слапнуть игрока", cmdSelf: "/slap {player}", cmdPlayer: "/slap {player}", aliases: "пинок слап" },
+  { id: "spawn", icon: "🏠", title: "Заспавнить игрока", cmdSelf: "/spawn {player}", cmdPlayer: "/spawn {player}", aliases: "спавн домой" },
+  { id: "flip", icon: "🔄", title: "Перевернуть авто", cmdSelf: "/flip", cmdPlayer: "/flip {player}", aliases: "флип колеса" },
+  { id: "delveh", icon: "🗑️", title: "Удалить авто", cmdSelf: "/delveh", cmdPlayer: "/delveh", aliases: "удалить транспорт" },
+  { id: "mute", icon: "🔇", title: "Мут 30 мин", cmdSelf: "/mute {player} 30 Нарушение правил чата", cmdPlayer: "/mute {player} 30 Нарушение правил чата", aliases: "мут чат бан чата" },
+  { id: "jail", icon: "⛓️", title: "Деморган 30 мин", cmdSelf: "/jail {player} 30 Нарушение правил", cmdPlayer: "/jail {player} 30 Нарушение правил", aliases: "деморган тюрьма кпз" },
+  { id: "kick", icon: "👢", title: "Кикнуть игрока", cmdSelf: "/kick {player} Помеха", cmdPlayer: "/kick {player} Помеха", aliases: "кик выгнать" }
+];
+
+const CHIPS_BY_TAB = {
+  cars: [
+    { label: "Все", q: "" },
+    { label: "Нива", q: "нива" },
+    { label: "ВАЗ / LADA", q: "ваз" },
+    { label: "BMW", q: "bmw" },
+    { label: "Mercedes", q: "mercedes" },
+    { label: "ДПС / Полиция", q: "дпс" },
+    { label: "Toyota", q: "toyota" },
+    { label: "Audi", q: "audi" },
+    { label: "Мото", q: "мотоцикл" },
+    { label: "Грузовые", q: "грузовик" }
+  ],
+  skins: [
+    { label: "Все", q: "" },
+    { label: "Полиция / ФБР / Армия", q: "полиц" },
+    { label: "Мафия / ОПГ", q: "мафи" },
+    { label: "Медики / МЧС", q: "медик" },
+    { label: "Девушки", q: "девуш" },
+    { label: "Животные / Спец", q: "животн" }
+  ],
+  cmds: [
+    { label: "Все", q: "" },
+    { label: "Авто", q: "авто" },
+    { label: "Телепорт", q: "телепорт" },
+    { label: "Наказания", q: "мут" }
+  ]
+};
+
+let currentTab = "cars";
+let spawnMode = "self";
+let editorMode = false;
+let isActive = true;
+let pageSize = 40;
+let visibleLimit = 40;
+let filteredItems = [];
+let searchTimer = null;
+
+// Overrides & Custom Items stored in localStorage
+let customStore = {
+  overrides: {}, // key: `${tab}:${id}` -> { title, cmdSelf, cmdPlayer, aliases }
+  added: { cars: [], skins: [], cmds: [] },
+  deleted: {} // key: `${tab}:${id}` -> true
+};
+
+// HD Photos in IndexedDB
+let db = null;
+let photoCache = {}; // key: `${tab}:${id}` -> { dataUrl, w, h }
+
+function loadStore() {
+  try {
+    const raw = localStorage.getItem("sat_custom_store_v1");
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      customStore = Object.assign(customStore, parsed);
+    }
+  } catch (e) {}
+}
+
+function saveStore() {
+  try {
+    localStorage.setItem("sat_custom_store_v1", JSON.stringify(customStore));
+  } catch (e) {}
+}
+
+function initDB() {
+  return new Promise((resolve) => {
+    if (!window.indexedDB) return resolve();
+    const req = indexedDB.open("SovietAdminToolsHD", 1);
+    req.onupgradeneeded = (e) => {
+      const d = e.target.result;
+      if (!d.objectStoreNames.contains("photos")) {
+        d.createObjectStore("photos");
+      }
+    };
+    req.onsuccess = (e) => {
+      db = e.target.result;
+      const tx = db.transaction("photos", "readonly");
+      const store = tx.objectStore("photos");
+      const cursorReq = store.openCursor();
+      cursorReq.onsuccess = (ev) => {
+        const cursor = ev.target.result;
+        if (cursor) {
+          photoCache[cursor.key] = cursor.value;
+          cursor.continue();
+        } else {
+          renderList(false);
+          resolve();
+        }
+      };
+      cursorReq.onerror = () => resolve();
+    };
+    req.onerror = () => resolve();
+  });
+}
+
+function savePhotoDB(key, val) {
+  photoCache[key] = val;
+  if (!db) return;
+  try {
+    const tx = db.transaction("photos", "readwrite");
+    tx.objectStore("photos").put(val, key);
+  } catch (e) {}
+}
+
+function deletePhotoDB(key) {
+  delete photoCache[key];
+  if (!db) return;
+  try {
+    const tx = db.transaction("photos", "readwrite");
+    tx.objectStore("photos").delete(key);
+  } catch (e) {}
+}
+
+function getAllItems(tab) {
+  let base = [];
+  if (tab === "cars") {
+    base = RAW_CARS.map(r => ({
+      id: r[0],
+      title: r[1],
+      aliases: r[2] || "",
+      cmdSelf: `/veh ${r[0]} {c1} {c2}`,
+      cmdPlayer: `/giveveh {player} ${r[0]} {c1} {c2}`,
+      isCustom: false
+    }));
+  } else if (tab === "skins") {
+    base = RAW_SKINS.map(r => ({
+      id: r[0],
+      title: r[1],
+      aliases: r[2] || "",
+      cmdSelf: `/setskin ${r[0]}`,
+      cmdPlayer: `/setskin {player} ${r[0]}`,
+      isCustom: false
+    }));
+  } else {
+    base = DEFAULT_CMDS.map(c => ({
+      id: c.id,
+      icon: c.icon,
+      title: c.title,
+      aliases: c.aliases || "",
+      cmdSelf: c.cmdSelf,
+      cmdPlayer: c.cmdPlayer,
+      isCustom: false
+    }));
+  }
+
+  const added = (customStore.added[tab] || []).map(x => Object.assign({}, x, { isCustom: true }));
+  const combined = [...added, ...base].filter(item => !customStore.deleted[`${tab}:${item.id}`]);
+
+  return combined.map(item => {
+    const ov = customStore.overrides[`${tab}:${item.id}`];
+    if (ov) {
+      return Object.assign({}, item, ov);
+    }
+    return item;
+  });
+}
+
+function updateTabCounters() {
+  document.getElementById("cntCars").textContent = getAllItems("cars").length;
+  document.getElementById("cntSkins").textContent = getAllItems("skins").length;
+  document.getElementById("cntCmds").textContent = getAllItems("cmds").length;
+}
+
+function renderChips() {
+  const row = document.getElementById("chipsRow");
+  const list = CHIPS_BY_TAB[currentTab] || [];
+  const curQ = document.getElementById("searchInput").value.trim().toLowerCase();
+  row.innerHTML = list.map((c, idx) => {
+    const isAct = (c.q === "" && curQ === "") || (c.q !== "" && curQ === c.q);
+    return `<button type="button" class="chip ${isAct ? "active" : ""}" onclick="applyChip('${c.q}')">${c.label}</button>`;
+  }).join("");
+}
+
+function applyChip(q) {
+  const inp = document.getElementById("searchInput");
+  inp.value = q;
+  updateClearBtn();
+  renderChips();
+  filterAndRender(true);
+}
+
+function focusSearch(e) {
+  const inp = document.getElementById("searchInput");
+  if (e && e.target && e.target.id === "clearSearchBtn") return;
+  inp.focus({ preventScroll: true });
+}
+
+function updateClearBtn() {
+  const val = document.getElementById("searchInput").value;
+  const btn = document.getElementById("clearSearchBtn");
+  btn.classList.toggle("visible", val.length > 0);
+}
+
+function clearSearch(e) {
+  if (e) e.stopPropagation();
+  const inp = document.getElementById("searchInput");
+  inp.value = "";
+  updateClearBtn();
+  renderChips();
+  filterAndRender(true);
+  inp.focus({ preventScroll: true });
+}
+
+function filterAndRender(resetLimit = true) {
+  if (resetLimit) visibleLimit = pageSize;
+  const all = getAllItems(currentTab);
+  const rawQ = document.getElementById("searchInput").value.trim().toLowerCase();
+  if (!rawQ) {
+    filteredItems = all;
+  } else {
+    const terms = rawQ.split(/\s+/);
+    filteredItems = all.filter(item => {
+      const hay = `${item.id} ${item.title} ${item.aliases} ${item.cmdSelf}`.toLowerCase();
+      return terms.every(t => hay.includes(t));
+    });
+  }
+  renderList(false);
+}
+
+function esc(str) {
+  return String(str || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function formatCommand(template, itemId) {
+  const pid = (document.getElementById("targetPlayerId").value || "90").trim();
+  const c1 = (document.getElementById("carColor1").value || "1").trim();
+  const c2 = (document.getElementById("carColor2").value || "1").trim();
+  return String(template || "")
+    .replace(/\{id\}/g, itemId)
+    .replace(/\{player\}/g, pid)
+    .replace(/\{c1\}/g, c1)
+    .replace(/\{c2\}/g, c2);
+}
+
+function renderList(appendOnly) {
+  const grid = document.getElementById("tilesGrid");
+  const meta = document.getElementById("metaCount");
+  const loadMoreWrap = document.getElementById("loadMoreWrap");
+
+  meta.textContent = `Найдено: ${filteredItems.length}`;
+
+  if (filteredItems.length === 0) {
+    grid.innerHTML = `
+      <div class="empty-box">
+        <div style="font-size:28px">🔍</div>
+        <p>По вашему запросу ничего не найдено</p>
+        <button type="button" class="ed-btn primary" onclick="clearSearch()">Сбросить поиск</button>
+      </div>`;
+    loadMoreWrap.style.display = "none";
+    return;
+  }
+
+  const slice = filteredItems.slice(0, visibleLimit);
+  const defaultIco = currentTab === "cars" ? "🚗" : (currentTab === "skins" ? "🧍" : "⚡");
+
+  grid.innerHTML = slice.map(item => {
+    const key = `${currentTab}:${item.id}`;
+    const photo = photoCache[key];
+    const activeTpl = spawnMode === "self" ? item.cmdSelf : item.cmdPlayer;
+    const cmdPreview = formatCommand(activeTpl, item.id);
+
+    const mediaHtml = photo
+      ? `<img src="${photo.dataUrl}" alt="${esc(item.title)}" loading="lazy">
+         <span class="tile-hd-badge">HD ${photo.w}×${photo.h}</span>`
+      : `<div class="tile-placeholder">
+           <span class="ico">${esc(item.icon || defaultIco)}</span>
+           <span class="hint">Зажми для фото</span>
+         </div>`;
+
+    const idBadge = currentTab !== "cmds"
+      ? `<span class="tile-id-badge">#${esc(item.id)}</span>`
+      : `<span class="tile-id-badge">CMD</span>`;
+
+    return `
+      <article class="tile ${editorMode ? "edit-highlight" : ""}"
+               data-id="${esc(item.id)}"
+               onpointerdown="onTilePointerDown(event, '${esc(item.id)}')"
+               onpointerup="onTilePointerUp(event, '${esc(item.id)}')"
+               onpointercancel="cancelLongPress()"
+               onpointermove="onTilePointerMove(event)">
+        <div class="tile-media">
+          ${mediaHtml}
+          ${idBadge}
+          <button type="button" class="tile-edit-btn" onclick="event.stopPropagation(); openEditModal('${esc(item.id)}')">✎</button>
+        </div>
+        <div class="tile-body">
+          <div class="tile-title">${esc(item.title)}</div>
+          ${item.aliases ? `<div class="tile-sub">${esc(item.aliases)}</div>` : ""}
+          <div class="tile-cmd">${esc(cmdPreview)}</div>
+        </div>
+      </article>`;
+  }).join("");
+
+  loadMoreWrap.style.display = visibleLimit < filteredItems.length ? "block" : "none";
+}
+
+function loadMore() {
+  visibleLimit += pageSize;
+  renderList(false);
+}
+
+function switchTab(tab) {
+  currentTab = tab;
+  document.querySelectorAll(".tab-btn").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.tab === tab);
+  });
+  document.getElementById("colorGroup").style.display = tab === "cars" ? "flex" : "none";
+  const inp = document.getElementById("searchInput");
+  if (tab === "cars") inp.placeholder = "Поиск авто: нива, гелик, дпс, 20739...";
+  else if (tab === "skins") inp.placeholder = "Поиск скина: сват, мафия, медведь, 285...";
+  else inp.placeholder = "Поиск команды: починить, хп, тп, мут...";
+  renderChips();
+  filterAndRender(true);
+}
+
+function setSpawnMode(mode) {
+  spawnMode = mode;
+  document.getElementById("modeSelfBtn").classList.toggle("active", mode === "self");
+  document.getElementById("modePlayerBtn").classList.toggle("active", mode === "player");
+  renderList(false);
+}
+
+function toggleEditorMode() {
+  editorMode = !editorMode;
+  document.getElementById("editorToggleBtn").classList.toggle("active", editorMode);
+  document.getElementById("editorRibbon").classList.toggle("show", editorMode);
+  renderList(false);
+  showToast(editorMode ? "Режим редактора включён" : "Режим редактора выключен");
+}
+
+function toggleActiveState() {
+  isActive = !isActive;
+  const b = document.getElementById("statusBadge");
+  b.textContent = isActive ? "● АКТИВЕН" : "● ПАУЗА";
+  b.classList.toggle("standby", !isActive);
+}
+
+// Touch / Long-press handling
+let lpTimer = null;
+let lpTriggered = false;
+let startX = 0;
+let startY = 0;
+
+function onTilePointerDown(e, id) {
+  if (e.target && e.target.closest(".tile-edit-btn")) return;
+  lpTriggered = false;
+  startX = e.clientX;
+  startY = e.clientY;
+  clearTimeout(lpTimer);
+  lpTimer = setTimeout(() => {
+    lpTriggered = true;
+    if (navigator.vibrate) navigator.vibrate(25);
+    openEditModal(id);
+  }, 500);
+}
+
+function onTilePointerMove(e) {
+  if (!lpTimer) return;
+  if (Math.abs(e.clientX - startX) > 10 || Math.abs(e.clientY - startY) > 10) {
+    cancelLongPress();
+  }
+}
+
+function cancelLongPress() {
+  clearTimeout(lpTimer);
+  lpTimer = null;
+}
+
+function onTilePointerUp(e, id) {
+  if (e.target && e.target.closest(".tile-edit-btn")) return;
+  const wasLong = lpTriggered;
+  cancelLongPress();
+  if (wasLong) return;
+
+  if (editorMode) {
+    openEditModal(id);
+    return;
+  }
+  executeTile(id);
+}
+
+function executeTile(id) {
+  const item = getAllItems(currentTab).find(x => String(x.id) === String(id));
+  if (!item) return;
+  const tpl = spawnMode === "self" ? item.cmdSelf : item.cmdPlayer;
+  const finalCmd = formatCommand(tpl, item.id);
+
+  copyText(finalCmd);
+  const statusEl = document.getElementById("statusMsg");
+  statusEl.textContent = `✅ Выполнено: ${finalCmd} (${item.title})`;
+  showToast(`✅ ${finalCmd} — ${item.title}`);
+}
+
+function copyText(text) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
+  } else {
+    fallbackCopy(text);
+  }
+}
+
+function fallbackCopy(text) {
+  const ta = document.createElement("textarea");
+  ta.value = text;
+  document.body.appendChild(ta);
+  ta.select();
+  document.execCommand("copy");
+  document.body.removeChild(ta);
+}
+
+let toastTimer = null;
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("show"), 1900);
+}
+
+// Modal Editor State
+let editingState = {
+  isNew: false,
+  tab: "cars",
+  id: null,
+  isCustom: false,
+  pendingPhoto: undefined // undefined = unchanged, null = removed, object = new photo
+};
+
+function openEditModal(id) {
+  const item = getAllItems(currentTab).find(x => String(x.id) === String(id));
+  if (!item) return;
+
+  editingState = {
+    isNew: false,
+    tab: currentTab,
+    id: item.id,
+    isCustom: !!item.isCustom,
+    pendingPhoto: undefined
+  };
+
+  document.getElementById("modalKicker").textContent =
+    currentTab === "cars" ? `РЕДАКТОР АВТО • ID ${item.id}` :
+    currentTab === "skins" ? `РЕДАКТОР СКИНА • ID ${item.id}` :
+    `РЕДАКТОР КОМАНДЫ`;
+  document.getElementById("modalTitle").textContent = item.title;
+
+  document.getElementById("idFieldGroup").style.display = "none";
+  document.getElementById("edTitle").value = item.title;
+  document.getElementById("edCmdSelf").value = item.cmdSelf;
+  document.getElementById("edCmdPlayer").value = item.cmdPlayer;
+  document.getElementById("edAliases").value = item.aliases || "";
+
+  document.getElementById("btnDeleteItem").style.display = item.isCustom ? "inline-block" : "none";
+
+  const existingPhoto = photoCache[`${currentTab}:${item.id}`];
+  renderModalPreview(existingPhoto);
+  document.getElementById("editorModal").classList.add("open");
+}
+
+function openCreateModal() {
+  editingState = {
+    isNew: true,
+    tab: currentTab,
+    id: null,
+    isCustom: true,
+    pendingPhoto: null
+  };
+
+  document.getElementById("modalKicker").textContent =
+    currentTab === "cars" ? "НОВОЕ АВТО" :
+    currentTab === "skins" ? "НОВЫЙ СКИН" : "НОВАЯ КОМАНДА";
+  document.getElementById("modalTitle").textContent = "ДОБАВИТЬ ПЛИТКУ";
+
+  document.getElementById("idFieldGroup").style.display = "block";
+  document.getElementById("edItemId").value = currentTab === "cmds" ? `cmd_${Date.now().toString().slice(-4)}` : "";
+  document.getElementById("edTitle").value = "";
+  document.getElementById("edCmdSelf").value =
+    currentTab === "cars" ? "/veh {id} {c1} {c2}" :
+    currentTab === "skins" ? "/setskin {id}" : "/";
+  document.getElementById("edCmdPlayer").value =
+    currentTab === "cars" ? "/giveveh {player} {id} {c1} {c2}" :
+    currentTab === "skins" ? "/setskin {player} {id}" : "/ {player}";
+  document.getElementById("edAliases").value = "";
+
+  document.getElementById("btnDeleteItem").style.display = "none";
+  renderModalPreview(null);
+  document.getElementById("editorModal").classList.add("open");
+}
+
+function renderModalPreview(photoObj) {
+  const box = document.getElementById("previewBox");
+  const rmBtn = document.getElementById("btnRemovePhoto");
+  if (photoObj && photoObj.dataUrl) {
+    box.innerHTML = `
+      <img src="${photoObj.dataUrl}" alt="HD Preview">
+      <span class="tile-hd-badge">HD ${photoObj.w}×${photoObj.h}</span>`;
+    rmBtn.style.display = "inline-block";
+  } else {
+    box.innerHTML = `
+      <div class="tile-placeholder">
+        <span class="ico">🖼️</span>
+        <span class="hint">HD фото не выбрано</span>
+      </div>`;
+    rmBtn.style.display = "none";
+  }
+}
+
+function handleGallerySelect(e) {
+  const file = e.target.files && e.target.files[0];
+  e.target.value = "";
+  if (!file) return;
+
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    const img = new Image();
+    img.onload = () => {
+      const maxSide = 1920;
+      let w = img.naturalWidth;
+      let h = img.naturalHeight;
+      if (w > maxSide || h > maxSide) {
+        if (w >= h) {
+          h = Math.round((h * maxSide) / w);
+          w = maxSide;
+        } else {
+          w = Math.round((w * maxSide) / h);
+          h = maxSide;
+        }
+      }
+      const canvas = document.createElement("canvas");
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(img, 0, 0, w, h);
+      const dataUrl = canvas.toDataURL("image/jpeg", 0.94);
+      const photoObj = { dataUrl, w, h };
+      editingState.pendingPhoto = photoObj;
+      renderModalPreview(photoObj);
+    };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function removeCurrentPhoto() {
+  editingState.pendingPhoto = null;
+  renderModalPreview(null);
+}
+
+function insertVar(inputId, token) {
+  const inp = document.getElementById(inputId);
+  const start = inp.selectionStart || inp.value.length;
+  const end = inp.selectionEnd || inp.value.length;
+  inp.value = inp.value.slice(0, start) + token + inp.value.slice(end);
+  inp.focus();
+  inp.setSelectionRange(start + token.length, start + token.length);
+}
+
+function saveModalEdit() {
+  const tab = editingState.tab;
+  const title = document.getElementById("edTitle").value.trim();
+  const cmdSelf = document.getElementById("edCmdSelf").value.trim();
+  const cmdPlayer = document.getElementById("edCmdPlayer").value.trim();
+  const aliases = document.getElementById("edAliases").value.trim();
+
+  if (!title) {
+    showToast("Введите название плитки");
+    return;
+  }
+
+  let targetId = editingState.id;
+
+  if (editingState.isNew) {
+    targetId = document.getElementById("edItemId").value.trim() || `custom_${Date.now()}`;
+    if (!customStore.added[tab]) customStore.added[tab] = [];
+    customStore.added[tab].unshift({
+      id: targetId,
+      icon: tab === "cars" ? "🚗" : (tab === "skins" ? "🧍" : "⚡"),
+      title,
+      cmdSelf: cmdSelf || `/veh ${targetId} {c1} {c2}`,
+      cmdPlayer: cmdPlayer || `/giveveh {player} ${targetId} {c1} {c2}`,
+      aliases
+    });
+  } else {
+    customStore.overrides[`${tab}:${targetId}`] = {
+      title,
+      cmdSelf,
+      cmdPlayer,
+      aliases
+    };
+  }
+
+  saveStore();
+
+  const photoKey = `${tab}:${targetId}`;
+  if (editingState.pendingPhoto === null) {
+    deletePhotoDB(photoKey);
+  } else if (editingState.pendingPhoto && editingState.pendingPhoto.dataUrl) {
+    savePhotoDB(photoKey, editingState.pendingPhoto);
+  }
+
+  updateTabCounters();
+  filterAndRender(false);
+  closeModal();
+  showToast("✅ Изменения сохранены");
+}
+
+function deleteCustomItem() {
+  if (!editingState.id) return;
+  const tab = editingState.tab;
+  const id = editingState.id;
+  customStore.added[tab] = (customStore.added[tab] || []).filter(x => String(x.id) !== String(id));
+  delete customStore.overrides[`${tab}:${id}`];
+  deletePhotoDB(`${tab}:${id}`);
+  saveStore();
+  updateTabCounters();
+  filterAndRender(false);
+  closeModal();
+  showToast("Плитка удалена");
+}
+
+function closeModal() {
+  document.getElementById("editorModal").classList.remove("open");
+}
+
+// Backup Export / Import
+function exportBackup() {
+  const payload = {
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    customStore,
+    photos: photoCache
+  };
+  const blob = new Blob([JSON.stringify(payload)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "soviet_admin_tools_backup.json";
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast("✅ Бэкап экспортирован");
+}
+
+function importBackup(e) {
+  const file = e.target.files && e.target.files[0];
+  e.target.value = "";
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    try {
+      const data = JSON.parse(ev.target.result);
+      if (data.customStore) {
+        customStore = Object.assign(customStore, data.customStore);
+        saveStore();
+      }
+      if (data.photos) {
+        Object.keys(data.photos).forEach(k => {
+          savePhotoDB(k, data.photos[k]);
+        });
+      }
+      updateTabCounters();
+      filterAndRender(false);
+      showToast("✅ Бэкап восстановлен");
+    } catch (err) {
+      showToast("Ошибка чтения файла бэкапа");
+    }
+  };
+  reader.readAsText(file);
+}
+
+// Search & Context listeners
+document.getElementById("searchInput").addEventListener("input", () => {
+  updateClearBtn();
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(() => {
+    renderChips();
+    filterAndRender(true);
+  }, 60);
+});
+
+["targetPlayerId", "carColor1", "carColor2"].forEach(id => {
+  document.getElementById(id).addEventListener("input", () => renderList(false));
+});
+
+// Boot
+loadStore();
+updateTabCounters();
+renderChips();
+filterAndRender(true);
+initDB();
+</script>
+</body>
+</html>
